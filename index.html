@@ -1,1253 +1,1555 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#07080b">
-  <title>Фокус · Космос — тренировка концентрации</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FOCUS SYSTEM — Космическая тренировка мозга</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #07080b;
-      --glass: rgba(16, 19, 27, 0.72);
-      --glass2: rgba(26, 30, 42, 0.55);
-      --line: rgba(255, 255, 255, 0.07);
-      --line2: rgba(167, 182, 214, 0.22);
-      --text: #e9ebf1;
-      --muted: #828795;
-      --muted2: #565b6b;
+      --bg: #070912;
+      --bg2: #0c1022;
+      --card: rgba(18, 23, 44, 0.78);
+      --card2: rgba(25, 32, 60, 0.88);
+      --border: rgba(167, 182, 214, 0.14);
+      --border2: rgba(167, 182, 214, 0.28);
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --muted2: #687599;
       --accent: #a7b6d6;
-      --accent2: #b7a6d9;
-      --ok: #a9ccb6;
-      --err: #d6a7ad;
+      --accent2: #7c93ff;
       --gold: #e3cf9d;
-      --glow: rgba(167, 182, 214, 0.30);
-      --glowG: rgba(227, 207, 157, 0.30);
-      --radius: 20px;
+      --ok: #6ee7b7;
+      --err: #fda4af;
+      --fire: #fb923c;
+      --radius: 16px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    body.theme-nebula {
+      --bg: #0b0616;
+      --bg2: #170d2e;
+      --card: rgba(29, 17, 56, 0.78);
+      --card2: rgba(42, 24, 78, 0.88);
+      --accent2: #c084fc;
+      --border: rgba(192, 132, 252, 0.18);
+    }
+    body.theme-gold {
+      --bg: #0c0a06;
+      --bg2: #1c160b;
+      --card: rgba(34, 27, 14, 0.8);
+      --card2: rgba(48, 38, 19, 0.9);
+      --accent2: #e3cf9d;
+      --border: rgba(227, 207, 157, 0.2);
+    }
+    body.theme-graphite {
+      --bg: #0a0b0e;
+      --bg2: #14161c;
+      --card: rgba(26, 29, 36, 0.84);
+      --card2: rgba(36, 40, 49, 0.92);
+      --accent2: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+    }
 
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
-      height: 100%;
-      background:
-        radial-gradient(1100px 780px at 78% -12%, rgba(118, 130, 182, 0.10), transparent 62%),
-        radial-gradient(900px 720px at 12% 112%, rgba(148, 122, 190, 0.09), transparent 60%),
-        linear-gradient(180deg, #060709 0%, #0a0c12 100%);
-      color: var(--text);
-      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       overflow: hidden;
-      -webkit-font-smoothing: antialiased;
     }
 
-    #space { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-    #fx { position: fixed; inset: 0; z-index: 400; pointer-events: none; }
+    canvas#space, canvas#fx {
+      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    }
+    canvas#space { z-index: 0; }
+    canvas#fx { z-index: 50; }
 
-    /* planet horizon under the keyboard */
-    .horizon {
-      position: fixed; left: 50%; bottom: -46vw; width: 130vw; height: 72vw;
-      transform: translateX(-50%); border-radius: 50%; z-index: 0; pointer-events: none;
-      background: radial-gradient(closest-side, rgba(19, 23, 33, 0.92), rgba(9, 11, 15, 0.96) 72%);
-      box-shadow: 0 -1px 0 rgba(185, 198, 232, 0.20), 0 -18px 70px rgba(140, 160, 210, 0.10), inset 0 3px 14px rgba(160, 175, 215, 0.07);
+    .app {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      height: 100dvh; max-width: 520px; margin: 0 auto;
     }
 
-    #app { position: relative; z-index: 10; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+    /* Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px 6px; flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 9, 18, 0.55);
+      backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(124,147,255,0.28), rgba(227,207,157,0.22));
+      border: 1px solid var(--border2);
+      display: grid; place-items: center; font-size: 16px;
+    }
+    .brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; }
+    .brand-sub { font-size: 10px; color: var(--muted); }
 
-    /* ===== Header ===== */
-    header { padding: 10px 16px 4px; flex-shrink: 0; }
-    .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .logo {
-      width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px;
-      display: flex; align-items: center; justify-content: center; font-size: 19px;
-      background: linear-gradient(160deg, rgba(167,182,214,0.16), rgba(167,182,214,0.04));
-      border: 1px solid var(--line2);
-      box-shadow: 0 0 18px rgba(167,182,214,0.10), inset 0 1px 0 rgba(255,255,255,0.08);
+    .top-pills { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      display: flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 11px; font-weight: 700;
     }
-    .brand h1 {
-      font-family: 'Unbounded', 'Inter', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.12em;
-      background: linear-gradient(120deg, #f0f2f8 10%, var(--accent) 55%, var(--accent2) 95%);
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .brand p { font-size: 9px; color: var(--muted); letter-spacing: 0.04em; margin-top: 1px; white-space: nowrap; }
-    .hbtns { display: flex; align-items: center; gap: 6px; }
-    .chip {
-      font-size: 10.5px; font-weight: 700; padding: 6px 9px; border-radius: 9px;
-      background: var(--glass2); border: 1px solid var(--line); color: var(--text);
-      letter-spacing: 0.03em; white-space: nowrap;
-    }
-    .ibtn {
-      width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line);
-      background: var(--glass2); color: var(--text); font-size: 14px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; transition: all .2s ease;
-    }
-    .ibtn:active { transform: scale(0.92); }
+    .pill.fire { color: var(--fire); border-color: rgba(251,146,60,0.3); }
+    .pill.dust { color: var(--gold); border-color: rgba(227,207,157,0.3); }
+    .pill.lvl { color: var(--accent2); border-color: rgba(124,147,255,0.35); }
 
-    /* XP bar */
-    .xpbar { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 0 2px; }
-    .xpbar .lvl {
-      font-size: 9.5px; font-weight: 700; color: var(--accent); letter-spacing: 0.08em;
-      background: rgba(167,182,214,0.10); border: 1px solid var(--line2);
-      padding: 3px 7px; border-radius: 7px; white-space: nowrap;
+    /* Main scroll area */
+    .main {
+      flex: 1; overflow-y: auto; overflow-x: hidden;
+      padding: 12px 14px 18px;
+      scrollbar-width: none;
     }
-    .xpbar .track { flex: 1; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.06); overflow: hidden; position: relative; }
-    .xpbar .track i {
-      display: block; height: 100%; width: 0%; border-radius: 99px;
-      background: linear-gradient(90deg, rgba(167,182,214,0.5), var(--accent), var(--accent2));
-      box-shadow: 0 0 12px var(--glow); transition: width .45s cubic-bezier(.3,.8,.3,1);
-    }
-    .xpbar .track i.flash { animation: xpFlash .7s ease; }
-    @keyframes xpFlash { 30% { filter: brightness(2.2); } }
-    .xpbar .xt { font-size: 9px; color: var(--muted); letter-spacing: 0.06em; white-space: nowrap; }
+    .main::-webkit-scrollbar { display: none; }
 
-    /* ===== Modes ===== */
-    .modes { display: flex; gap: 7px; padding: 6px 16px 6px; flex-shrink: 0; }
-    .mode-card {
-      flex: 1 1 0; min-width: 0; text-align: center; padding: 8px 4px 7px; cursor: pointer; user-select: none;
-      background: var(--glass); border: 1px solid var(--line); border-radius: 13px;
-      transition: all .22s ease; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    }
-    .mode-card:active { transform: scale(0.97); }
-    .mode-card.active {
-      background: linear-gradient(180deg, rgba(167,182,214,0.14), rgba(167,182,214,0.04));
-      border-color: var(--line2);
-      box-shadow: 0 6px 26px rgba(167,182,214,0.10), inset 0 1px 0 rgba(255,255,255,0.07);
-    }
-    .mode-card .emoji { display: block; font-size: 17px; line-height: 1.15; margin-bottom: 3px; }
-    .mode-card .label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; }
-    .mode-card .sub { display: block; font-size: 8px; color: var(--muted); margin-top: 1px; letter-spacing: 0.02em; }
-    .mode-card.active .sub { color: var(--accent); opacity: .85; }
-
-    /* ===== Game card ===== */
-    main {
-      flex: 1; overflow-y: auto; padding: 2px 14px 4px; scrollbar-width: none; min-height: 0;
-      display: flex; flex-direction: column; justify-content: center;
-    }
-    main::-webkit-scrollbar { display: none; }
-    .game-card {
-      position: relative; overflow: hidden;
-      background: linear-gradient(180deg, rgba(18,21,30,0.78), rgba(13,15,22,0.82));
-      border: 1px solid var(--line); border-radius: 16px;
-      box-shadow: 0 14px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      padding: 10px 14px 8px;
-    }
-    .game-card::after {
-      content: ''; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(185,198,232,0.22), transparent);
-    }
-    .game-card.shake { animation: shake .4s ease; }
-    @keyframes shake {
-      20% { transform: translateX(-7px); } 40% { transform: translateX(6px); }
-      60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
-    }
-    .game-card.errflash { animation: errf .45s ease; }
-    @keyframes errf { 25% { border-color: rgba(214,167,173,0.55); box-shadow: 0 0 40px rgba(214,167,173,0.12); } }
-
-    .status-row { display: flex; align-items: center; justify-content: space-between; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px;
-      background: rgba(255,255,255,0.045); border: 1px solid var(--line);
-      border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
-    }
-    .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--glow); animation: pulse 2.2s infinite; }
-    @keyframes pulse { 50% { opacity: .4; } }
-    .mode-tag { font-size: 9.5px; color: var(--muted2); letter-spacing: 0.12em; text-transform: uppercase; }
-
-    /* combo chip */
-    .combo { position: absolute; top: 52px; right: 18px; text-align: right; opacity: 0; transform: scale(.6); transition: all .25s cubic-bezier(.3,1.4,.5,1); pointer-events: none; }
-    .combo.show { opacity: 1; transform: scale(1); }
-    .combo .x {
-      font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1;
-      text-shadow: 0 0 22px var(--glow);
-    }
-    .combo .t { font-size: 8px; letter-spacing: 0.28em; color: var(--muted); margin-top: 3px; }
-    .combo.pop .x { animation: cpop .3s cubic-bezier(.2,1.6,.4,1); }
-    @keyframes cpop { 40% { transform: scale(1.35); text-shadow: 0 0 34px var(--glow); } }
-
-    /* ===== Displays ===== */
-    .display { text-align: center; padding: 4px 0 2px; }
-    .orbit { position: relative; width: clamp(108px, 16vh, 142px); height: clamp(108px, 16vh, 142px); margin: 2px auto; display: flex; align-items: center; justify-content: center; }
-    .orbit .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(167,182,214,0.20); animation: spin 26s linear infinite; }
-    .orbit .ring::before {
-      content: ''; position: absolute; top: -3px; left: 50%; width: 5px; height: 5px;
-      border-radius: 50%; background: var(--accent); transform: translateX(-50%);
-      box-shadow: 0 0 10px var(--glow);
-    }
-    .orbit .ring.r2 { inset: 13px; border-color: rgba(183,166,217,0.14); animation: spin 17s linear infinite reverse; }
-    .orbit .ring.r2::before { background: var(--accent2); box-shadow: 0 0 8px rgba(183,166,217,0.5); width: 3.5px; height: 3.5px; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .big {
-      font-family: 'JetBrains Mono', monospace; font-weight: 700; line-height: 1; letter-spacing: -0.05em;
-      color: var(--text); text-shadow: 0 0 42px var(--glow); user-select: none;
-    }
-    .big.len1 { font-size: clamp(48px, 7.8vh, 66px); }
-    .big.len2 { font-size: clamp(38px, 6.2vh, 52px); }
-    .big.len3 { font-size: clamp(30px, 5vh, 40px); }
-    .big.len4 { font-size: clamp(24px, 4.2vh, 32px); }
-    .big.ghost { color: var(--muted); text-shadow: 0 0 26px rgba(130,135,149,0.2); }
-    .big.down { color: var(--err); text-shadow: 0 0 34px rgba(214,167,173,0.35); animation: shake .4s ease; }
-    .big .typed { color: var(--accent); text-shadow: 0 0 24px var(--glow); }
-    .big.pop { animation: bpop .22s cubic-bezier(.2,1.6,.4,1); }
-    @keyframes bpop { 45% { transform: scale(1.08); } }
-
-    .display .label { font-size: 10.5px; color: var(--muted); margin-top: 1px; letter-spacing: 0.04em; min-height: 14px; }
-
-    .time { font-family: 'JetBrains Mono', monospace; font-size: clamp(32px, 5.5vh, 40px); font-weight: 700; letter-spacing: -0.03em; text-shadow: 0 0 30px var(--glow); }
-    .constellation { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
-
-    .seq-num {
-      width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
-      border-radius: 11px; background: rgba(255,255,255,0.045); border: 1px solid var(--line);
-      font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--muted);
-      transition: all .3s ease;
-    }
-    .seq-num.lit { background: rgba(167,182,214,0.16); border-color: var(--line2); color: var(--text); box-shadow: 0 0 16px var(--glow); transform: scale(1.06); }
-    .seq-num.okd { background: rgba(169,204,182,0.10); border-color: rgba(169,204,182,0.35); color: var(--ok); }
-    .seq-num.bad { background: rgba(214,167,173,0.10); border-color: rgba(214,167,173,0.4); color: var(--err); }
-
-    .msg-area { text-align: center; padding: 2px 0 1px; min-height: 24px; }
-    .msg-area .msg { font-size: 11px; color: var(--muted); letter-spacing: 0.02em; transition: color .2s; line-height: 1.35; }
-    .msg-area .msg.ok { color: var(--ok); font-weight: 600; }
-    .msg-area .msg.err { color: var(--err); font-weight: 600; }
-
-    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 6px; }
-    .stat-box { background: rgba(255,255,255,0.035); border: 1px solid var(--line); border-radius: 12px; padding: 7px 11px; }
-    .stat-box .k { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted2); margin-bottom: 2px; }
-    .stat-box .val { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; }
-    .stat-box .val.rec { color: var(--gold); text-shadow: 0 0 18px var(--glowG); }
-
-    /* record banner */
-    .banner { position: absolute; left: 0; right: 0; top: 40%; display: flex; justify-content: center; pointer-events: none; z-index: 6; overflow: hidden; }
-    .banner span {
-      font-family: 'Unbounded', sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; color: #171a12;
-      background: linear-gradient(90deg, transparent, var(--gold) 14%, #f6e9c0 50%, var(--gold) 86%, transparent);
-      padding: 9px 32px; white-space: nowrap; box-shadow: 0 8px 30px rgba(227,207,157,0.28);
-      animation: bmove 1.75s cubic-bezier(.25,.75,.25,1) forwards;
-    }
-    @keyframes bmove { 0% { transform: translateX(-120%); } 16% { transform: translateX(0); } 80% { transform: translateX(0); } 100% { transform: translateX(120%); } }
-
-    /* ===== Keyboard ===== */
-    .kb-area {
-      padding: 4px 14px calc(8px + env(safe-area-inset-bottom));
-      position: relative;
-      z-index: 10;
+    /* Bottom Nav */
+    .nav {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 4px; padding: 6px 10px calc(6px + var(--safe-b));
+      background: rgba(7, 9, 18, 0.85);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
-    .kb {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      max-width: 258px;
-      margin: 0 auto;
-      transition: opacity .3s;
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 5px 2px; border-radius: 10px; cursor: pointer;
+      font-size: 10px; font-weight: 600; transition: 0.15s;
     }
-    .kb.lock { opacity: .35; pointer-events: none; }
+    .nav-btn .ico { font-size: 17px; line-height: 1.1; }
+    .nav-btn.active { color: var(--text); background: rgba(124,147,255,0.14); }
+
+    /* Cards & UI */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px 14px;
+      margin-bottom: 10px; backdrop-filter: blur(8px);
+    }
+    .card-title {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .xp-bar-wrap {
+      height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08);
+      overflow: hidden; margin: 7px 0 4px;
+    }
+    .xp-bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent2), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    .btn {
+      width: 100%; border: none; border-radius: 12px;
+      padding: 11px 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: transform 0.1s, opacity 0.15s;
+      color: #070912; background: linear-gradient(135deg, #c7d2fe, #e3cf9d);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sec {
+      background: var(--card2); color: var(--text);
+      border: 1px solid var(--border2);
+    }
+    .btn-sm { padding: 7px 11px; font-size: 11px; width: auto; border-radius: 9px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Game Grid */
+    .cat-label {
+      font-size: 11px; font-weight: 800; color: var(--muted);
+      letter-spacing: 0.06em; text-transform: uppercase;
+      margin: 12px 2px 7px;
+    }
+    .game-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .game-tile {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px;
+      transition: transform 0.12s, border-color 0.15s;
+      text-align: left; color: var(--text);
+    }
+    .game-tile:active { transform: scale(0.97); }
+    .game-tile:hover { border-color: var(--border2); }
+    .game-tile .g-ico { font-size: 20px; }
+    .game-tile .g-name { font-size: 13px; font-weight: 700; }
+    .game-tile .g-desc { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+    .game-tile .g-rec { font-size: 10px; color: var(--gold); font-weight: 700; margin-top: auto; padding-top: 3px; }
+
+    /* Active Game Screen */
+    .game-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .back-btn {
+      background: var(--card2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 6px 11px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+      margin-bottom: 10px;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 7px 8px; text-align: center;
+    }
+    .stat-box .k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+    .stat-box .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .stat-box .v.gold { color: var(--gold); }
+
+    .stage {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 145px; position: relative; margin-bottom: 10px;
+      text-align: center;
+    }
+    .big {
+      font-size: 48px; font-weight: 900; letter-spacing: 0.04em;
+      line-height: 1.05; transition: transform 0.12s;
+    }
+    .big.pop { transform: scale(1.12); }
+    .msg { font-size: 12px; margin-top: 8px; min-height: 16px; color: var(--muted); }
+    .msg.ok { color: var(--ok); }
+    .msg.err { color: var(--err); }
+
+    /* Compact Keypad */
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 6px; width: 100%; max-width: 340px; margin: 0 auto;
+    }
     .key {
-      height: clamp(38px, 5.2vh, 46px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: linear-gradient(180deg, rgba(38,44,60,0.72) 0%, rgba(22,26,36,0.85) 100%);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
+      height: 44px; border-radius: 11px;
+      background: var(--card2); border: 1px solid var(--border);
+      color: var(--text); font-size: 18px; font-weight: 700;
+      cursor: pointer; display: grid; place-items: center;
+      transition: transform 0.07s, background 0.1s;
+    }
+    .key:active, .key.flash {
+      transform: scale(0.94);
+      background: rgba(124, 147, 255, 0.28);
+      border-color: var(--accent2);
+    }
+    .key.zero { grid-column: 2; }
+
+    /* Number Grid (Chaos & FindNum) */
+    .num-grid {
+      display: grid; gap: 6px; width: 100%;
+    }
+    .num-cell {
+      aspect-ratio: 1; border-radius: 10px;
+      background: var(--card2); border: 1px solid var(--border);
+      color: var(--text); font-weight: 800; font-size: 15px;
+      display: grid; place-items: center; cursor: pointer;
+      transition: 0.1s;
+    }
+    .num-cell:active { transform: scale(0.93); }
+    .num-cell.done { opacity: 0.22; pointer-events: none; }
+    .num-cell.wrong { background: rgba(253,164,175,0.25); border-color: var(--err); }
+
+    /* Stroop */
+    .stroop-word {
+      font-size: 36px; font-weight: 900; letter-spacing: 0.06em;
+      margin: 10px 0 14px; text-transform: uppercase;
+    }
+    .stroop-opts {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%;
+    }
+    .stroop-btn {
+      padding: 12px; border-radius: 12px; border: 1px solid var(--border2);
+      background: var(--card2); color: var(--text); font-weight: 800; font-size: 13px;
       cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
-      transition: transform .06s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
     }
-    .key:active { transform: scale(0.92); background: rgba(167,182,214,0.18); }
-    .key.fn {
-      background: rgba(255,255,255,0.04);
-      border-color: rgba(255,255,255,0.06);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
-    }
-    .key.fn .fn-icon { font-size: 14px; line-height: 1; }
-    .key.fn .fn-lbl { font-size: 7.5px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); margin-top: 2px; }
-    .key.fn:active { transform: scale(0.92); background: rgba(255,255,255,0.08); }
-    .key.hl {
-      background: linear-gradient(180deg, rgba(167,182,214,0.24), rgba(167,182,214,0.10));
-      border-color: var(--line2); box-shadow: 0 4px 18px rgba(167,182,214,0.18), inset 0 1px 0 rgba(255,255,255,0.1);
-    }
-    .key.flash { animation: kflash .3s ease; }
-    @keyframes kflash { 0% { background: rgba(167,182,214,0.55); border-color: var(--accent); } }
+    .stroop-btn:active { transform: scale(0.96); }
 
-    .action-btn {
-      width: 100%; max-width: 258px; margin: 6px auto 0; display: block;
-      padding: 10px; border-radius: 12px; border: 1px solid var(--line);
-      background: rgba(255,255,255,0.045); color: var(--text);
-      font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.05em;
-      cursor: pointer; transition: all .2s ease;
+    /* Reading & Focus 10 */
+    .story-box {
+      text-align: left; font-size: 13.5px; line-height: 1.62;
+      color: #e2e8f0; max-height: 44dvh; overflow-y: auto;
+      padding: 4px 2px;
     }
-    .action-btn:active { transform: scale(0.97); }
-    .action-btn.primary {
-      background: linear-gradient(135deg, rgba(167,182,214,0.22), rgba(183,166,217,0.12));
-      border-color: var(--line2); font-size: 13.5px;
-      box-shadow: 0 8px 30px rgba(167,182,214,0.14);
+    .story-box p { margin: 0 0 10px; }
+    .q-opt {
+      width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 7px;
+      border-radius: 11px; background: var(--card2); border: 1px solid var(--border);
+      color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
+    .q-opt:active { transform: scale(0.98); }
 
-    footer { flex-shrink: 0; text-align: center; padding: 2px 0 6px; color: rgba(255,255,255,0.16); font-size: 9px; letter-spacing: 0.14em; }
+    /* Lists: Quests, Achievements, Collection */
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .li-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .li-ico {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--card2); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+    }
+    .li-title { font-size: 13px; font-weight: 700; }
+    .li-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 10px; font-weight: 800; padding: 4px 8px;
+      border-radius: 999px; background: rgba(110,231,183,0.16); color: var(--ok);
+      white-space: nowrap;
+    }
+    .badge.locked { background: rgba(255,255,255,0.07); color: var(--muted); }
 
-    /* ===== Toasts ===== */
-    #toasts { position: fixed; top: 14px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 450; pointer-events: none; }
+    /* Toast */
     .toast {
-      display: flex; align-items: center; gap: 11px; max-width: 88%;
-      background: rgba(13,15,21,0.88); border: 1px solid rgba(255,255,255,0.11);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-radius: 15px; padding: 10px 16px; box-shadow: 0 12px 36px rgba(0,0,0,0.55);
-      animation: tIn 2.6s cubic-bezier(.2,.8,.2,1) forwards;
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: var(--card2); border: 1px solid var(--gold);
+      border-radius: 14px; padding: 9px 14px; z-index: 80;
+      display: flex; align-items: center; gap: 9px;
+      opacity: 0; pointer-events: none; transition: 0.25s;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: 90%;
     }
-    @keyframes tIn { 0% { opacity: 0; transform: translateY(-18px) scale(.95); } 8% { opacity: 1; transform: none; } 86% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
-    .toast .ti { font-size: 21px; }
-    .toast .tt { display: flex; flex-direction: column; }
-    .toast .tt b { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
-    .toast .tt i { font-style: normal; font-size: 11px; color: var(--muted); margin-top: 1px; }
-    .toast.ach { border-color: rgba(227,207,157,0.5); box-shadow: 0 12px 36px rgba(227,207,157,0.12); }
-    .toast.ach .tt b { color: var(--gold); }
-    .toast.level { border-color: var(--line2); }
-    .toast.level .tt b { font-family: 'Unbounded', sans-serif; font-size: 12px; color: var(--accent); letter-spacing: 0.08em; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* ===== Trophy sheet ===== */
-    .sheet {
-      position: fixed; inset: 0; z-index: 500; background: rgba(4,5,8,0.72);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      display: flex; align-items: flex-end; justify-content: center;
-      opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    .diff-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
+    .diff-chip {
+      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer;
     }
-    .sheet.open { opacity: 1; pointer-events: auto; }
-    .sheet .panel {
-      width: 100%; max-width: 430px; max-height: 84%; overflow-y: auto; scrollbar-width: none;
-      background: linear-gradient(180deg, #12151d, #0b0d12);
-      border: 1px solid rgba(255,255,255,0.09); border-bottom: none;
-      border-radius: 24px 24px 0 0; padding: 18px 18px calc(26px + env(safe-area-inset-bottom));
-      transform: translateY(36px); transition: transform .32s cubic-bezier(.3,.9,.3,1);
-    }
-    .sheet.open .panel { transform: none; }
-    .panel::-webkit-scrollbar { display: none; }
-    .p-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .p-head h3 { font-family: 'Unbounded', sans-serif; font-size: 14px; letter-spacing: 0.08em; }
-    .p-head .cnt { font-size: 11px; color: var(--gold); font-weight: 700; letter-spacing: 0.06em; }
-    .p-close { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: var(--muted); font-size: 14px; cursor: pointer; }
-    .tstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    .tstats > div { text-align: center; background: rgba(255,255,255,0.035); border: 1px solid var(--line); border-radius: 13px; padding: 10px 4px; }
-    .tstats b { display: block; font-size: 15px; font-weight: 700; color: var(--accent); }
-    .tstats span { display: block; font-size: 8.5px; color: var(--muted2); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
-    .trecs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
-    .trecs > div { text-align: center; background: rgba(227,207,157,0.05); border: 1px solid rgba(227,207,157,0.16); border-radius: 13px; padding: 10px 4px; }
-    .trecs b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--gold); }
-    .trecs span { display: block; font-size: 8.5px; color: var(--muted2); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
-    .ach-list { display: flex; flex-direction: column; gap: 7px; }
-    .ach { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.035); border: 1px solid var(--line); }
-    .ach .ai { font-size: 20px; width: 30px; text-align: center; flex: 0 0 30px; }
-    .ach .at b { display: block; font-size: 12.5px; font-weight: 700; }
-    .ach .at i { font-style: normal; font-size: 10.5px; color: var(--muted); }
-    .ach.lk { opacity: .45; }
-    .ach:not(.lk) { border-color: rgba(227,207,157,0.28); background: rgba(227,207,157,0.05); }
-
-    /* ===== Intro overlay ===== */
-    .overlay {
-      position: fixed; inset: 0; z-index: 600; padding: 30px;
-      background: rgba(5,6,9,0.82); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
-      display: flex; align-items: center; justify-content: center;
-      transition: opacity .4s ease; opacity: 1;
-    }
-    .overlay.hidden { opacity: 0; pointer-events: none; }
-    .overlay .inner { text-align: center; max-width: 330px; }
-    .planet {
-      width: 86px; height: 86px; margin: 0 auto 22px; border-radius: 50%; position: relative;
-      background: radial-gradient(circle at 32% 28%, #3d4559, #141720 72%);
-      box-shadow: inset -10px -12px 26px rgba(0,0,0,0.65), 0 0 46px rgba(167,182,214,0.18);
-      animation: float 5s ease-in-out infinite;
-    }
-    .planet i {
-      content: ''; position: absolute; left: -26%; right: -26%; top: 42%; height: 30%;
-      border: 1.5px solid rgba(167,182,214,0.5); border-radius: 50%; transform: rotate(-16deg);
-      box-shadow: 0 0 14px rgba(167,182,214,0.18);
-    }
-    @keyframes float { 50% { transform: translateY(-9px); } }
-    .overlay h2 { font-family: 'Unbounded', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: 0.12em; margin-bottom: 14px; }
-    .overlay p { color: var(--muted); font-size: 13.5px; line-height: 1.65; margin-bottom: 26px; }
-
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    .diff-chip.active { color: var(--text); border-color: var(--accent2); background: rgba(124,147,255,0.2); }
   </style>
 </head>
 <body>
   <canvas id="space"></canvas>
-  <div class="horizon"></div>
   <canvas id="fx"></canvas>
 
-  <div id="app">
-    <header>
-      <div class="hrow">
-        <div class="brand">
-          <div class="logo">🪐</div>
-          <div>
-            <h1>ФОКУС</h1>
-            <p>космический тренажёр концентрации</p>
-          </div>
-        </div>
-        <div class="hbtns">
-          <span class="chip mono" id="streakChip">🔥 1</span>
-          <button class="ibtn" id="achBtn" onclick="openTrophy()" aria-label="Достижения">🏆</button>
-          <button class="ibtn" id="sndBtn" onclick="toggleSound()" aria-label="Звук">🔊</button>
+  <div class="toast" id="toast">
+    <span id="toastIco" style="font-size:18px">✨</span>
+    <div>
+      <div id="toastTitle" style="font-size:12px;font-weight:800"></div>
+      <div id="toastSub" style="font-size:10.5px;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" id="avatarIcon">🧠</div>
+        <div>
+          <div class="brand-title">FOCUS SYSTEM</div>
+          <div class="brand-sub" id="topSub">Космическая нейро-лаборатория</div>
         </div>
       </div>
-      <div class="xpbar">
-        <span class="lvl mono" id="lvlNum">УР 1</span>
-        <div class="track"><i id="xpFill"></i></div>
-        <span class="xt mono" id="xpTxt">0/40 XP</span>
+      <div class="top-pills">
+        <div class="pill fire" id="pillStreak">🔥 <span>0</span></div>
+        <div class="pill dust" id="pillDust">✦ <span>0</span></div>
+        <div class="pill lvl" id="pillLvl">Ур. <span>1</span></div>
       </div>
     </header>
 
-    <section class="modes" id="modes"></section>
+    <main class="main" id="main"></main>
 
-    <main>
-      <div class="game-card" id="gameCard">
-        <div class="status-row">
-          <div class="badge"><i class="dot"></i><span id="statusText">Готов</span></div>
-          <span class="mode-tag mono" id="modeTag"></span>
-        </div>
-
-        <div class="combo" id="combo">
-          <div class="x mono" id="comboX">×3</div>
-          <div class="t">КОМБО</div>
-        </div>
-
-        <div id="displayArea"></div>
-        <div class="msg-area"><span class="msg" id="msgText"></span></div>
-        <div class="stats-row" id="statsRow"></div>
-      </div>
-    </main>
-
-    <section class="kb-area">
-      <div class="kb" id="kb"></div>
-    </section>
-
-    <footer>TELEGRAM MINI APP · ЛЕТИ ВЫШЕ</footer>
-  </div>
-
-  <div id="toasts"></div>
-
-  <!-- Achievements sheet -->
-  <div class="sheet" id="trophy" onclick="if(event.target===this)closeTrophy()">
-    <div class="panel">
-      <div class="p-head">
-        <h3>🏆 ДОСТИЖЕНИЯ</h3>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="cnt mono" id="achCount">0/11</span>
-          <button class="p-close" onclick="closeTrophy()">✕</button>
-        </div>
-      </div>
-      <div class="tstats" id="tStats"></div>
-      <div class="trecs" id="tRecs"></div>
-      <div class="ach-list" id="achList"></div>
-    </div>
-  </div>
-
-  <!-- Intro -->
-  <div class="overlay" id="intro">
-    <div class="inner">
-      <div class="planet"><i></i></div>
-      <h2>ФОКУС</h2>
-      <p>Три космических режима для прокачки внимания: бесконечный счёт, узоры созвездий и охота на астероиды. Собирай комбо, качай уровни, бей рекорды и возвращайся каждый день — серия полётов не ждёт.</p>
-      <button class="action-btn primary" onclick="startApp()">Начать полёт →</button>
-    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-btn active" data-tab="home"><span class="ico">🧠</span>Тренировка</button>
+      <button class="nav-btn" data-tab="quests"><span class="ico">🎁</span>Задания</button>
+      <button class="nav-btn" data-tab="achs"><span class="ico">🏆</span>Награды</button>
+      <button class="nav-btn" data-tab="shop"><span class="ico">🎒</span>Коллекция</button>
+      <button class="nav-btn" data-tab="stats"><span class="ico">📊</span>Прогресс</button>
+    </nav>
   </div>
 
 <script>
+(() => {
   'use strict';
-  const $ = id => document.getElementById(id);
-  const store = {
-    load() { try { return JSON.parse(localStorage.getItem('focusCosmos') || '{}'); } catch (e) { return {}; } },
-    save(d) { try { localStorage.setItem('focusCosmos', JSON.stringify(d)); } catch (e) {} }
-  };
-  const S = Object.assign({
-    records: { endless: 0, memory: 0, chaos: 0 },
-    xp: 0, level: 1, total: 0, bestCombo: 0,
-    streak: 0, lastDay: null, ach: {}, sound: true
-  }, store.load());
-  function save() { store.save(S); }
 
-  const MODES = [
-    { id: 'endless', emoji: '∞', name: 'Бесконечность', desc: 'Жми цифры по порядку: 1, 2, 3… и до бесконечности. Одна ошибка — и запуск падает. Как далеко долетишь?' },
-    { id: 'memory',  emoji: '✦', name: 'Созвездие',      desc: 'Звёзды вспыхивают по очереди — запомни узор и повтори его с клавиатуры. Каждый уровень добавляет звезду.' },
-    { id: 'chaos',   emoji: '☄️', name: 'Астероиды',     desc: 'Девять чисел перемешаны. Жми их по возрастанию как можно быстрее. Ошибка — +3 секунды штрафа.' }
-  ];
-  /* sanitize loaded state (in case of older/partial saves) */
-  S.records = Object.assign({ endless: 0, memory: 0, chaos: 0 }, S.records || {});
-  ['xp', 'level', 'total', 'bestCombo', 'streak'].forEach(k => { if (typeof S[k] !== 'number' || isNaN(S[k])) S[k] = (k === 'level' ? 1 : 0); });
-  if (typeof S.lastDay !== 'string' && S.lastDay !== null) S.lastDay = null;
-  if (!S.ach || typeof S.ach !== 'object') S.ach = {};
-  if (typeof S.sound !== 'boolean') S.sound = true;
+  /* ===== TELEGRAM WEBAPP & HAPTICS ===== */
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    try { tg.ready(); tg.expand(); } catch (e) {}
+  }
 
-  let mode = 'endless';
-  let combo = 0;
-
-  const ACHS = [
-    { id: 'first10', icon: '🌑', name: 'Первый контакт', desc: 'Набери 10 в «Бесконечности»' },
-    { id: 'end25',   icon: '🚀', name: 'На орбите',      desc: 'Набери 25 в «Бесконечности»' },
-    { id: 'end50',   icon: '🌕', name: 'Лунный путь',    desc: 'Набери 50 в «Бесконечности»' },
-    { id: 'end100',  icon: '🪐', name: 'Кольца Сатурна', desc: 'Набери 100 в «Бесконечности»' },
-    { id: 'mem8',    icon: '✨', name: 'Звездочёт',      desc: 'Собери созвездие из 8 звёзд' },
-    { id: 'mem12',   icon: '🌠', name: 'Млечный путь',   desc: 'Собери созвездие из 12 звёзд' },
-    { id: 'fast10',  icon: '☄️', name: 'Комета',         desc: 'Раунд «Астероидов» быстрее 10с' },
-    { id: 'fast6',   icon: '⚡', name: 'Сверхновая',     desc: 'Раунд «Астероидов» быстрее 6с' },
-    { id: 'combo10', icon: '🌌', name: 'Гравитация',     desc: 'Комбо ×10 без ошибок' },
-    { id: 'lvl5',    icon: '🛰️', name: 'Пятая ступень',  desc: 'Достигни 5 уровня' },
-    { id: 'lvl10',   icon: '🌟', name: 'Двойная звезда', desc: 'Достигни 10 уровня' }
-  ];
+  function hap(type = 'light') {
+    try {
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type);
+    } catch (e) {}
+  }
+  function hapN(type = 'success') {
+    try {
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(type);
+    } catch (e) {}
+  }
+  function vib(p) {
+    try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {}
+  }
 
   /* ===== AUDIO ===== */
   let AC = null;
   function actx() {
-    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
-    if (AC && AC.state === 'suspended') AC.resume();
+    if (!AC) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (C) AC = new C();
+    }
+    if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
     return AC;
   }
-  function tone(f, dur = 0.12, type = 'sine', vol = 0.15, delay = 0, glideTo = null) {
-    if (!S.sound) return;
+  function tone(f, dur = 0.1, type = 'sine', vol = 0.11, delay = 0, glideTo = null) {
     const a = actx(); if (!a) return;
     const t0 = a.currentTime + delay;
     const o = a.createOscillator(), g = a.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f, t0);
+    o.type = type; o.frequency.setValueAtTime(f, t0);
     if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
     o.connect(g); g.connect(a.destination);
-    o.start(t0); o.stop(t0 + dur + 0.06);
+    o.start(t0); o.stop(t0 + dur + 0.02);
   }
-  const LADDER = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5, 1174.66, 1318.51];
-  function sTap(c) { tone(LADDER[Math.min(Math.max(c, 1), LADDER.length) - 1], 0.14, 'sine', 0.14); }
-  function sTick() { tone(392, 0.06, 'sine', 0.06); }
-  function sErr() { tone(170, 0.28, 'sawtooth', 0.11, 0, 65); }
-  function sLevel() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, 'triangle', 0.13, i * 0.09)); }
-  function sRecord() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.18, 'triangle', 0.14, i * 0.1)); }
-  function sAch() { tone(880, 0.1, 'sine', 0.11); tone(1318.5, 0.18, 'sine', 0.11, 0.09); }
-  function sMile() { tone(659.25, 0.12, 'sine', 0.11); tone(987.77, 0.18, 'sine', 0.11, 0.1); }
+  const LADDER = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5];
+  const sTap = c => tone(LADDER[Math.min(Math.max(c, 1), LADDER.length) - 1], 0.12, 'sine', 0.12);
+  const sTick = () => tone(420, 0.05, 'sine', 0.06);
+  const sErr = () => tone(170, 0.25, 'sawtooth', 0.09, 0, 70);
+  const sWin = () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, 'triangle', 0.11, i * 0.08));
 
-  function hap(t) { try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.impactOccurred(t); } catch (e) {} }
-  function hapN(t) { try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.notificationOccurred(t); } catch (e) {} }
-  function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
-
-  /* ===== SKY (stars + particles) ===== */
-  const space = $('space'), fx = $('fx');
-  let SW = 0, SH = 0, DPR = 1, sctx = null, fctx = null;
-  let stars = [], shots = [], parts = [];
-
+  /* ===== COSMOS CANVAS ===== */
+  const space = document.getElementById('space'), fx = document.getElementById('fx');
+  const sctx = space.getContext('2d'), fctx = fx.getContext('2d');
+  let SW = 0, SH = 0, stars = [], parts = [];
   function sizeCanvas() {
-    DPR = Math.min(2, window.devicePixelRatio || 1);
-    SW = window.innerWidth; SH = window.innerHeight;
-    sctx = space.getContext ? space.getContext('2d') : null;
-    fctx = fx.getContext ? fx.getContext('2d') : null;
-    if (!sctx || !fctx) return;
-    [space, fx].forEach(c => {
-      c.width = Math.round(SW * DPR); c.height = Math.round(SH * DPR);
-      c.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0);
-    });
-    initStars();
-  }
-  function initStars() {
-    const n = Math.min(230, Math.round(SW * SH / 6800));
-    stars = Array.from({ length: n }, () => ({
+    SW = space.width = fx.width = window.innerWidth;
+    SH = space.height = fx.height = window.innerHeight;
+    stars = Array.from({ length: Math.min(180, Math.round(SW * SH / 7500)) }, () => ({
       x: Math.random() * SW, y: Math.random() * SH,
-      r: 0.4 + Math.random() * 1.3, a: 0.22 + Math.random() * 0.6,
-      ph: Math.random() * 6.28, sp: 0.4 + Math.random() * 1.3,
-      dy: 0.05 + Math.random() * 0.22
+      r: 0.6 + Math.random() * 1.4, a: 0.2 + Math.random() * 0.7,
+      sp: 0.5 + Math.random() * 1.5
     }));
   }
-  function spawnShot() {
-    const dir = Math.random() < 0.5 ? -1 : 1;
-    shots.push({
-      x: SW * (0.15 + Math.random() * 0.7), y: SH * (0.05 + Math.random() * 0.3),
-      vx: (5.5 + Math.random() * 6.5) * dir, vy: 2.6 + Math.random() * 2.6,
-      life: 1, len: 70 + Math.random() * 80
+  window.addEventListener('resize', sizeCanvas);
+  sizeCanvas();
+
+  function burst(x, y, n = 14, gold = false) {
+    const pal = gold ? ['#e3cf9d', '#f6e9c0', '#ffffff'] : ['#a7b6d6', '#7c93ff', '#ffffff'];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3.2;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: pal[i % pal.length] });
+    }
+  }
+  function tickCanvas() {
+    const t = performance.now() / 1000;
+    sctx.clearRect(0, 0, SW, SH);
+    for (const st of stars) {
+      const al = st.a * (0.65 + 0.35 * Math.sin(t * st.sp + st.x));
+      sctx.fillStyle = `rgba(220,230,255,${al.toFixed(2)})`;
+      sctx.beginPath(); sctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); sctx.fill();
+    }
+    fctx.clearRect(0, 0, SW, SH);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.life -= 0.035;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      fctx.globalAlpha = p.life;
+      fctx.fillStyle = p.c;
+      fctx.beginPath(); fctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); fctx.fill();
+    }
+    fctx.globalAlpha = 1;
+    requestAnimationFrame(tickCanvas);
+  }
+  requestAnimationFrame(tickCanvas);
+
+  /* ===== DATE & TIMEZONE HELPERS ===== */
+  function localDateKey(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  function yesterdayKey() {
+    const d = new Date(); d.setDate(d.getDate() - 1);
+    return localDateKey(d);
+  }
+  function isoWeekKey(d = new Date()) {
+    const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = date.getUTCDay() || 7;
+    date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+    return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  }
+
+  /* ===== PERSISTENT STATE ===== */
+  const STORE_KEY = 'focusCosmos';
+  const defaultState = {
+    xp: 0,
+    totalXp: 0,
+    level: 1,
+    dust: 30, // Внутриигровая валюта
+    streak: 0,
+    lastPlayDate: null,
+    brokenStreak: 0,
+    totalCorrect: 0,
+    totalWrong: 0,
+    gamesPlayed: 0,
+    perfectRuns: 0,
+    records: {
+      endless: 0,
+      memory: 0,
+      chaos: 0,
+      findnum20: 0,
+      findnum35: 0,
+      findnum50: 0,
+      findnum100: 0,
+      stroop: 0,
+      reading: 0,
+      focus10: 0
+    },
+    achs: [],
+    owned: ['av_brain', 'th_cosmos'],
+    equipped: { avatar: 'av_brain', theme: 'th_cosmos', lab: [] },
+    daily: { date: null, quests: [], bonusClaimed: false, easyDustCount: 0 },
+    weekly: { week: null, id: null, progress: 0, target: 1, claimed: false }
+  };
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      const s = Object.assign({}, defaultState, raw);
+      s.records = Object.assign({}, defaultState.records, raw.records || {});
+      s.equipped = Object.assign({}, defaultState.equipped, raw.equipped || {});
+      s.daily = Object.assign({}, defaultState.daily, raw.daily || {});
+      s.weekly = Object.assign({}, defaultState.weekly, raw.weekly || {});
+      return s;
+    } catch (e) {
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+  }
+  const S = loadState();
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+  }
+
+  /* ===== PROGRESSION: XP, LEVEL, STREAK, TOAST ===== */
+  const xpNeed = lvl => 50 + (lvl - 1) * 35;
+
+  function showToast(title, sub = '', ico = '✨') {
+    const t = document.getElementById('toast');
+    document.getElementById('toastIco').textContent = ico;
+    document.getElementById('toastTitle').textContent = title;
+    document.getElementById('toastSub').textContent = sub;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function addXp(amount) {
+    if (amount <= 0) return;
+    S.xp += amount;
+    S.totalXp += amount;
+    let leveled = false;
+    while (S.xp >= xpNeed(S.level)) {
+      S.xp -= xpNeed(S.level);
+      S.level++;
+      S.dust += 15;
+      leveled = true;
+    }
+    if (leveled) {
+      sWin(); hapN('success'); vib([30, 40, 60]);
+      showToast(`Уровень ${S.level}!`, '+15 ✦ Звёздной пыли', '🚀');
+    }
+    if (S.totalXp >= 10000) unlockAch('xp10k');
+    save();
+    renderTopbar();
+  }
+
+  function addDust(amount, isEasyRepeat = false) {
+    if (isEasyRepeat) {
+      if (S.daily.easyDustCount >= 5) return 0; // Anti-farm cap on easy repeats
+      S.daily.easyDustCount++;
+    }
+    S.dust += amount;
+    save();
+    renderTopbar();
+    return amount;
+  }
+
+  function checkStreakOnPlay() {
+    const today = localDateKey();
+    if (S.lastPlayDate === today) return;
+    if (S.lastPlayDate === yesterdayKey()) {
+      S.streak++;
+    } else {
+      if (S.streak > 1) S.brokenStreak = S.streak;
+      S.streak = 1;
+    }
+    S.lastPlayDate = today;
+    if (S.streak >= 3) unlockAch('streak3');
+    if (S.streak >= 7) unlockAch('streak7');
+    if (S.streak >= 30) unlockAch('streak30');
+    save();
+    renderTopbar();
+  }
+
+  /* ===== ACHIEVEMENTS ===== */
+  const ACHS = [
+    { id: 'first_game', ico: '🌱', title: 'Первый шаг', desc: 'Завершить первую тренировку', dust: 10 },
+    { id: 'streak3', ico: '🔥', title: 'Искра', desc: '3 дня тренировок подряд', dust: 15 },
+    { id: 'streak7', ico: '☄️', title: 'Неделя в потоке', desc: '7 дней тренировок подряд', dust: 35 },
+    { id: 'streak30', ico: '🌞', title: 'Сверхновая', desc: '30 дней тренировок подряд', dust: 120 },
+    { id: 'correct100', ico: '🎯', title: 'Снайпер', desc: '100 правильных ответов', dust: 25 },
+    { id: 'perfect10', ico: '💎', title: 'Кристальная точность', desc: '10 тренировок без ошибок', dust: 40 },
+    { id: 'first_rec', ico: '🏆', title: 'Личный рекорд', desc: 'Установить первый рекорд', dust: 15 },
+    { id: 'xp10k', ico: '🌌', title: 'Мастер галактики', desc: 'Набрать 10 000 общего XP', dust: 100 },
+    { id: 'hard_win', ico: '⚡', title: 'Преодоление', desc: 'Пройти сложный уровень', dust: 30 },
+    { id: 'weekly_win', ico: '👑', title: 'Герой недели', desc: 'Выполнить еженедельное испытание', dust: 50 }
+  ];
+
+  function unlockAch(id) {
+    if (S.achs.includes(id)) return;
+    const a = ACHS.find(x => x.id === id);
+    if (!a) return;
+    S.achs.push(id);
+    S.dust += a.dust;
+    sWin(); hapN('success');
+    showToast(`Достижение: ${a.title}`, `+${a.dust} ✦`, a.ico);
+    save();
+  }
+
+  /* ===== DAILY QUESTS & WEEKLY CHALLENGE ===== */
+  const QUEST_POOL = [
+    { id: 'q_findnum', title: 'Пройти «Найди число»', target: 1, xp: 35, dust: 10, type: 'findnum' },
+    { id: 'q_stroop15', title: '15 верных в «Конфликте цветов»', target: 15, xp: 40, dust: 12, type: 'stroop_ok' },
+    { id: 'q_memory', title: 'Пройти тренировку «Память»', target: 1, xp: 30, dust: 10, type: 'memory' },
+    { id: 'q_reading', title: 'Прочитать рассказ и ответить', target: 1, xp: 45, dust: 15, type: 'reading' },
+    { id: 'q_record', title: 'Установить новый рекорд', target: 1, xp: 40, dust: 15, type: 'record' },
+    { id: 'q_perfect', title: 'Пройти игру без ошибок', target: 1, xp: 35, dust: 12, type: 'perfect' }
+  ];
+
+  const WEEKLY_POOL = [
+    { id: 'w_stroop50', title: 'Пройти 50 раундов Конфликта цветов', target: 50, xp: 200, dust: 60, type: 'stroop_ok' },
+    { id: 'w_find50', title: 'Пройти «Найди число» (1–50)', target: 1, xp: 220, dust: 70, type: 'findnum50' },
+    { id: 'w_focus10', title: 'Завершить 10-минутную сессию фокуса', target: 1, xp: 250, dust: 80, type: 'focus10' }
+  ];
+
+  function ensureDailyAndWeekly() {
+    const today = localDateKey();
+    if (S.daily.date !== today) {
+      if (S.lastPlayDate && S.lastPlayDate !== yesterdayKey() && S.lastPlayDate !== today && S.streak > 0) {
+        S.brokenStreak = S.streak;
+        S.streak = 0;
+      }
+      const shuffled = [...QUEST_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+      S.daily = {
+        date: today,
+        quests: shuffled.map(q => ({ ...q, progress: 0, claimed: false })),
+        bonusClaimed: false,
+        easyDustCount: 0
+      };
+      save();
+    }
+    const wk = isoWeekKey();
+    if (S.weekly.week !== wk) {
+      const w = WEEKLY_POOL[Math.floor(Math.random() * WEEKLY_POOL.length)];
+      S.weekly = { week: wk, id: w.id, title: w.title, type: w.type, progress: 0, target: w.target, xp: w.xp, dust: w.dust, claimed: false };
+      save();
+    }
+  }
+
+  function advanceQuest(type, amount = 1) {
+    ensureDailyAndWeekly();
+    let changed = false;
+    for (const q of S.daily.quests) {
+      if (q.type === type && !q.claimed && q.progress < q.target) {
+        q.progress = Math.min(q.target, q.progress + amount);
+        changed = true;
+        if (q.progress >= q.target) {
+          q.claimed = true;
+          addXp(q.xp);
+          addDust(q.dust);
+          showToast(`Задание выполнено!`, `${q.title} (+${q.xp} XP, +${q.dust} ✦)`, '🎁');
+        }
+      }
+    }
+    if (!S.daily.bonusClaimed && S.daily.quests.every(q => q.claimed)) {
+      S.daily.bonusClaimed = true;
+      addXp(60);
+      addDust(25);
+      showToast('Все задания дня!', 'Бонус: +60 XP и +25 ✦', '🌟');
+    }
+    if (S.weekly.type === type && !S.weekly.claimed && S.weekly.progress < S.weekly.target) {
+      S.weekly.progress = Math.min(S.weekly.target, S.weekly.progress + amount);
+      changed = true;
+      if (S.weekly.progress >= S.weekly.target) {
+        S.weekly.claimed = true;
+        addXp(S.weekly.xp);
+        addDust(S.weekly.dust);
+        unlockAch('weekly_win');
+        showToast('Испытание недели!', `+${S.weekly.xp} XP и +${S.weekly.dust} ✦`, '👑');
+      }
+    }
+    if (changed) save();
+  }
+
+  /* ===== COLLECTION & LAB ===== */
+  const SHOP_ITEMS = [
+    { id: 'av_brain', cat: 'avatar', ico: '🧠', name: 'Нейро-Ядро', price: 0 },
+    { id: 'av_astro', cat: 'avatar', ico: '👨‍🚀', name: 'Астронавт', price: 40 },
+    { id: 'av_cat', cat: 'avatar', ico: '🐱', name: 'Квантовый Кот', price: 60 },
+    { id: 'av_owl', cat: 'avatar', ico: '🦉', name: 'Мудрый Сов', price: 90 },
+    { id: 'th_cosmos', cat: 'theme', ico: '🌌', name: 'Глубокий космос', price: 0, cls: '' },
+    { id: 'th_nebula', cat: 'theme', ico: '🔮', name: 'Туманность', price: 50, cls: 'theme-nebula' },
+    { id: 'th_gold', cat: 'theme', ico: '✨', name: 'Золотой горизонт', price: 80, cls: 'theme-gold' },
+    { id: 'th_graphite', cat: 'theme', ico: '🪨', name: 'Серый графит', price: 35, cls: 'theme-graphite' },
+    { id: 'lab_tele', cat: 'lab', ico: '🔭', name: 'Телескоп', price: 45 },
+    { id: 'lab_crys', cat: 'lab', ico: '💎', name: 'Кристалл памяти', price: 70 },
+    { id: 'lab_holo', cat: 'lab', ico: '🛸', name: 'Голограмма', price: 110 }
+  ];
+
+  function applyCosmetics() {
+    const av = SHOP_ITEMS.find(i => i.id === S.equipped.avatar);
+    document.getElementById('avatarIcon').textContent = av ? av.ico : '🧠';
+    document.body.className = '';
+    const th = SHOP_ITEMS.find(i => i.id === S.equipped.theme);
+    if (th && th.cls) document.body.classList.add(th.cls);
+  }
+
+  function renderTopbar() {
+    document.querySelector('#pillStreak span').textContent = S.streak;
+    document.querySelector('#pillDust span').textContent = S.dust;
+    document.querySelector('#pillLvl span').textContent = S.level;
+  }
+
+  /* ===== NAVIGATION ===== */
+  let currentTab = 'home';
+  let activeGame = null;
+  let gameCleanup = null;
+
+  document.getElementById('nav').addEventListener('click', e => {
+    const btn = e.target.closest('.nav-btn');
+    if (!btn) return;
+    hap('light');
+    if (gameCleanup) { gameCleanup(); gameCleanup = null; }
+    activeGame = null;
+    currentTab = btn.dataset.tab;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+
+  function render() {
+    ensureDailyAndWeekly();
+    renderTopbar();
+    applyCosmetics();
+    if (activeGame) return;
+    const main = document.getElementById('main');
+    if (currentTab === 'home') renderHome(main);
+    else if (currentTab === 'quests') renderQuests(main);
+    else if (currentTab === 'achs') renderAchs(main);
+    else if (currentTab === 'shop') renderShop(main);
+    else if (currentTab === 'stats') renderStats(main);
+  }
+
+  /* ===== HOME SCREEN ===== */
+  function renderHome(main) {
+    const need = xpNeed(S.level);
+    const pct = Math.min(100, Math.round((S.xp / need) * 100));
+    const doneQuests = S.daily.quests.filter(q => q.claimed).length;
+
+    main.innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>Уровень ${S.level} · Космический пилот</span>
+          <span style="color:var(--gold)">${S.xp} / ${need} XP</span>
+        </div>
+        <div class="xp-bar-wrap"><div class="xp-bar-fill" style="width:${pct}%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px">
+          <span>🔥 Серия: <b style="color:var(--text)">${S.streak} дн.</b></span>
+          <span>🎁 Задания: <b style="color:var(--text)">${doneQuests}/3</b></span>
+        </div>
+        <button class="btn" style="margin-top:10px" id="quickStartBtn">⚡ Быстрая тренировка</button>
+      </div>
+
+      <div class="card" style="border-color:rgba(227,207,157,0.28)">
+        <div class="card-title">
+          <span>👑 Испытание недели</span>
+          <span style="color:var(--gold)">+${S.weekly.xp} XP · +${S.weekly.dust} ✦</span>
+        </div>
+        <div style="font-size:13px;font-weight:700">${S.weekly.title}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">
+          Прогресс: ${S.weekly.progress} / ${S.weekly.target} ${S.weekly.claimed ? '✅ Выполнено' : ''}
+        </div>
+      </div>
+
+      <div class="cat-label">🎯 Концентрация</div>
+      <div class="game-grid">
+        <button class="game-tile" data-game="endless">
+          <span class="g-ico">♾️</span>
+          <span class="g-name">Бесконечность</span>
+          <span class="g-desc">Пиши числа 1, 2, 3, 4... без ошибок</span>
+          <span class="g-rec">Рекорд: ${S.records.endless}</span>
+        </button>
+        <button class="game-tile" data-game="findnum">
+          <span class="g-ico">🔢</span>
+          <span class="g-name">Найди число</span>
+          <span class="g-desc">Таблица Шульте: от 1 до 20 / 35 / 50 / 100</span>
+          <span class="g-rec">Лучшее (20): ${S.records.findnum20 ? S.records.findnum20 + 'с' : '—'}</span>
+        </button>
+        <button class="game-tile" data-game="stroop">
+          <span class="g-ico">🎨</span>
+          <span class="g-name">Конфликт цветов</span>
+          <span class="g-desc">Эффект Струпа: выбери цвет текста</span>
+          <span class="g-rec">Рекорд: ${S.records.stroop}</span>
+        </button>
+        <button class="game-tile" data-game="chaos">
+          <span class="g-ico">🌀</span>
+          <span class="g-name">Космический хаос</span>
+          <span class="g-desc">Быстрый поиск 1..9 на время</span>
+          <span class="g-rec">Лучшее: ${S.records.chaos ? S.records.chaos + 'с' : '—'}</span>
+        </button>
+      </div>
+
+      <div class="cat-label">🧩 Память</div>
+      <div class="game-grid">
+        <button class="game-tile" data-game="memory">
+          <span class="g-ico">✨</span>
+          <span class="g-name">Поток памяти</span>
+          <span class="g-desc">Запоминай и повторяй числовые цепочки</span>
+          <span class="g-rec">Макс. ур: ${S.records.memory}</span>
+        </button>
+      </div>
+
+      <div class="cat-label">📚 Глубокое мышление и ⏳ Выносливость</div>
+      <div class="game-grid">
+        <button class="game-tile" data-game="reading">
+          <span class="g-ico">📖</span>
+          <span class="g-name">Дочитай до конца</span>
+          <span class="g-desc">Увлекательный рассказ + тест на детали</span>
+          <span class="g-rec">Прочитано: ${S.records.reading}</span>
+        </button>
+        <button class="game-tile" data-game="focus10">
+          <span class="g-ico">⏳</span>
+          <span class="g-name">10 минут фокуса</span>
+          <span class="g-desc">Непрерывная сессия (3, 5, 10, 15 мин)</span>
+          <span class="g-rec">Сессий: ${S.records.focus10}</span>
+        </button>
+      </div>
+    `;
+
+    main.querySelector('#quickStartBtn').addEventListener('click', () => {
+      hap('medium');
+      const pool = ['endless', 'findnum', 'stroop', 'memory'];
+      startGame(pool[Math.floor(Math.random() * pool.length)]);
+    });
+    main.querySelectorAll('.game-tile').forEach(t => {
+      t.addEventListener('click', () => { hap('light'); startGame(t.dataset.game); });
     });
   }
-  function burst(x, y, n = 16, gold = false) {
-    const pal = gold ? ['#e3cf9d', '#f6e9c0', '#ffffff', '#cbb479'] : ['#a7b6d6', '#ffffff', '#b7a6d9', '#8fa1c7'];
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.28, v = 1 + Math.random() * 3.4;
-      parts.push({
-        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.3,
-        life: 1, dec: 0.012 + Math.random() * 0.02,
-        r: 0.8 + Math.random() * 1.9, c: pal[i % pal.length]
+
+  /* ===== QUESTS, ACHS, SHOP, STATS ===== */
+  function renderQuests(main) {
+    let html = `<div class="card"><div class="card-title"><span>🎁 Ежедневные задания</span><span>Обновление в 00:00</span></div>`;
+    for (const q of S.daily.quests) {
+      html += `
+        <div class="list-item">
+          <div class="li-left">
+            <div class="li-ico">${q.claimed ? '✅' : '🎯'}</div>
+            <div>
+              <div class="li-title">${q.title}</div>
+              <div class="li-sub">Прогресс: ${q.progress}/${q.target} · +${q.xp} XP, +${q.dust} ✦</div>
+            </div>
+          </div>
+          <span class="badge ${q.claimed ? '' : 'locked'}">${q.claimed ? 'Готово' : 'В процессе'}</span>
+        </div>`;
+    }
+    html += `</div>`;
+
+    if (S.brokenStreak > 1 && S.streak <= 1) {
+      html += `
+        <div class="card" style="border-color:rgba(251,146,60,0.4)">
+          <div class="card-title"><span>🔥 Восстановление серии</span><span style="color:var(--fire)">${S.brokenStreak} дн.</span></div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Можно восстановить прошлую серию за 25 ✦</div>
+          <button class="btn btn-sm" id="restoreStreakBtn" ${S.dust < 25 ? 'disabled' : ''}>Восстановить за 25 ✦</button>
+        </div>`;
+    }
+    main.innerHTML = html;
+    const rb = main.querySelector('#restoreStreakBtn');
+    if (rb) rb.addEventListener('click', () => {
+      if (S.dust < 25) return;
+      S.dust -= 25; S.streak = S.brokenStreak; S.brokenStreak = 0;
+      save(); render(); showToast('Серия восстановлена!', `🔥 ${S.streak} дн.`, '🔥');
+    });
+  }
+
+  function renderAchs(main) {
+    let html = `<div class="card"><div class="card-title"><span>🏆 Достижения</span><span>${S.achs.length} / ${ACHS.length}</span></div>`;
+    for (const a of ACHS) {
+      const ok = S.achs.includes(a.id);
+      html += `
+        <div class="list-item">
+          <div class="li-left">
+            <div class="li-ico">${ok ? a.ico : '🔒'}</div>
+            <div>
+              <div class="li-title">${a.title}</div>
+              <div class="li-sub">${a.desc} · +${a.dust} ✦</div>
+            </div>
+          </div>
+          <span class="badge ${ok ? '' : 'locked'}">${ok ? 'Открыто' : 'Закрыто'}</span>
+        </div>`;
+    }
+    html += `</div>`;
+    main.innerHTML = html;
+  }
+
+  function renderShop(main) {
+    const labOwned = SHOP_ITEMS.filter(i => i.cat === 'lab' && S.owned.includes(i.id));
+    let html = `
+      <div class="card">
+        <div class="card-title"><span>🛸 Нейро-лаборатория</span><span>${labOwned.length}/3</span></div>
+        <div style="display:flex;gap:12px;justify-content:center;padding:10px 0;font-size:28px">
+          ${labOwned.length ? labOwned.map(i => `<span>${i.ico}</span>`).join('') : '<span style="font-size:12px;color:var(--muted)">Пока пусто — открывай предметы ниже!</span>'}
+        </div>
+      </div>
+      <div class="card"><div class="card-title"><span>🎒 Коллекция и темы</span><span style="color:var(--gold)">✦ ${S.dust}</span></div>`;
+
+    for (const it of SHOP_ITEMS) {
+      const owned = S.owned.includes(it.id);
+      const eq = S.equipped.avatar === it.id || S.equipped.theme === it.id || (it.cat === 'lab' && owned);
+      html += `
+        <div class="list-item">
+          <div class="li-left">
+            <div class="li-ico">${it.ico}</div>
+            <div>
+              <div class="li-title">${it.name}</div>
+              <div class="li-sub">${it.cat === 'avatar' ? 'Персонаж' : it.cat === 'theme' ? 'Тема' : 'Лаборатория'}</div>
+            </div>
+          </div>
+          ${owned
+            ? `<button class="btn btn-sec btn-sm shop-act" data-id="${it.id}">${eq ? 'Активно' : 'Выбрать'}</button>`
+            : `<button class="btn btn-sm shop-act" data-id="${it.id}" ${S.dust < it.price ? 'disabled' : ''}>${it.price} ✦</button>`}
+        </div>`;
+    }
+    html += `</div>`;
+    main.innerHTML = html;
+    main.querySelectorAll('.shop-act').forEach(b => {
+      b.addEventListener('click', () => {
+        const it = SHOP_ITEMS.find(x => x.id === b.dataset.id);
+        if (!it) return;
+        hap('light');
+        if (S.owned.includes(it.id)) {
+          if (it.cat === 'avatar') S.equipped.avatar = it.id;
+          if (it.cat === 'theme') S.equipped.theme = it.id;
+        } else if (S.dust >= it.price) {
+          S.dust -= it.price;
+          S.owned.push(it.id);
+          if (it.cat === 'avatar') S.equipped.avatar = it.id;
+          if (it.cat === 'theme') S.equipped.theme = it.id;
+          showToast('Куплено!', it.name, it.ico);
+        }
+        save(); render();
+      });
+    });
+  }
+
+  function renderStats(main) {
+    const acc = S.totalCorrect + S.totalWrong > 0
+      ? Math.round((S.totalCorrect / (S.totalCorrect + S.totalWrong)) * 100) : 100;
+    main.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span>📊 Общая статистика</span></div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="k">Игр</div><div class="v">${S.gamesPlayed}</div></div>
+          <div class="stat-box"><div class="k">Точность</div><div class="v gold">${acc}%</div></div>
+          <div class="stat-box"><div class="k">Всего XP</div><div class="v">${S.totalXp}</div></div>
+        </div>
+        <div class="list-item"><span class="li-title">♾️ Бесконечность</span><span class="badge">${S.records.endless}</span></div>
+        <div class="list-item"><span class="li-title">✨ Поток памяти</span><span class="badge">Ур. ${S.records.memory}</span></div>
+        <div class="list-item"><span class="li-title">🔢 Найди число (20 / 50)</span><span class="badge">${S.records.findnum20 || '—'}с / ${S.records.findnum50 || '—'}с</span></div>
+        <div class="list-item"><span class="li-title">🎨 Конфликт цветов</span><span class="badge">${S.records.stroop}</span></div>
+        <div class="list-item"><span class="li-title">📖 Прочитано рассказов</span><span class="badge">${S.records.reading}</span></div>
+        <div class="list-item"><span class="li-title">⏳ Сессий фокуса</span><span class="badge">${S.records.focus10}</span></div>
+      </div>`;
+  }
+
+  /* ===== GAME LAUNCHER & END SCREEN ===== */
+  function startGame(id) {
+    activeGame = id;
+    checkStreakOnPlay();
+    const main = document.getElementById('main');
+    if (id === 'endless') runEndless(main);
+    else if (id === 'memory') runMemory(main);
+    else if (id === 'chaos') runChaos(main);
+    else if (id === 'findnum') runFindNum(main);
+    else if (id === 'stroop') runStroop(main);
+    else if (id === 'reading') runReading(main);
+    else if (id === 'focus10') runFocus10(main);
+  }
+
+  function finishGame({ title, scoreText, xp, dust, isPerfect, isNewRecord, isEasy = false }) {
+    S.gamesPlayed++;
+    if (isPerfect) {
+      S.perfectRuns++;
+      advanceQuest('perfect', 1);
+      if (S.perfectRuns >= 10) unlockAch('perfect10');
+    }
+    if (isNewRecord) {
+      advanceQuest('record', 1);
+      unlockAch('first_rec');
+    }
+    unlockAch('first_game');
+    addXp(xp);
+    const gotDust = addDust(dust, isEasy);
+    save();
+
+    const main = document.getElementById('main');
+    main.innerHTML = `
+      <div class="card" style="text-align:center;padding:22px 16px">
+        <div style="font-size:38px;margin-bottom:6px">${isNewRecord ? '🏆' : '✨'}</div>
+        <div style="font-size:18px;font-weight:800">${title}</div>
+        <div style="font-size:13px;color:var(--muted);margin:6px 0 14px">${scoreText}</div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="k">Опыт</div><div class="v" style="color:var(--accent2)">+${xp} XP</div></div>
+          <div class="stat-box"><div class="k">Пыль</div><div class="v gold">+${gotDust} ✦</div></div>
+          <div class="stat-box"><div class="k">Точность</div><div class="v">${isPerfect ? '100%' : 'Хорошо'}</div></div>
+        </div>
+        <button class="btn" id="replayBtn" style="margin-top:8px">🔄 Сыграть ещё</button>
+        <button class="btn btn-sec" id="exitBtn" style="margin-top:8px">🏠 В меню</button>
+      </div>`;
+    main.querySelector('#replayBtn').addEventListener('click', () => { hap('light'); startGame(activeGame); });
+    main.querySelector('#exitBtn').addEventListener('click', () => { hap('light'); activeGame = null; render(); });
+  }
+
+  function buildKeypad(container, onDigit) {
+    const kp = document.createElement('div');
+    kp.className = 'keypad';
+    [1,2,3,4,5,6,7,8,9,0].forEach(d => {
+      const b = document.createElement('button');
+      b.className = 'key' + (d === 0 ? ' zero' : '');
+      b.textContent = d;
+      b.addEventListener('click', () => {
+        // FIX: Every physical press on any digit button triggers haptic feedback!
+        hap('light');
+        b.classList.add('flash');
+        setTimeout(() => b.classList.remove('flash'), 110);
+        onDigit(d);
+      });
+      kp.appendChild(b);
+    });
+    container.appendChild(kp);
+  }
+
+  function gameShell(main, title) {
+    main.innerHTML = `
+      <div class="game-header">
+        <button class="back-btn" id="gBack">← Назад</button>
+        <div style="font-size:13px;font-weight:800">${title}</div>
+        <div style="width:60px"></div>
+      </div>
+      <div id="gBody"></div>`;
+    main.querySelector('#gBack').addEventListener('click', () => {
+      hap('light');
+      if (gameCleanup) { gameCleanup(); gameCleanup = null; }
+      activeGame = null;
+      render();
+    });
+    return main.querySelector('#gBody');
+  }
+
+  /* ===== 1. ENDLESS (Бесконечность) ===== */
+  function runEndless(main) {
+    const body = gameShell(main, '♾️ Бесконечность');
+    let target = 1, buf = '', score = 0, playing = false;
+    body.innerHTML = `
+      <div class="stats-row">
+        <div class="stat-box"><div class="k">Счёт</div><div class="v" id="eScore">0</div></div>
+        <div class="stat-box"><div class="k">Рекорд</div><div class="v gold">${S.records.endless}</div></div>
+        <div class="stat-box"><div class="k">Ввод</div><div class="v" id="eBuf">—</div></div>
+      </div>
+      <div class="stage">
+        <div class="big" id="eBig">1</div>
+        <div class="msg" id="eMsg">Нажми 1, чтобы начать</div>
+      </div>
+      <div id="ePad"></div>`;
+
+    const eBig = body.querySelector('#eBig'), eMsg = body.querySelector('#eMsg');
+    const eScore = body.querySelector('#eScore'), eBuf = body.querySelector('#eBuf');
+
+    buildKeypad(body.querySelector('#ePad'), d => {
+      if (!playing) {
+        if (d !== 1) { eMsg.textContent = 'Старт с цифры 1!'; eMsg.className = 'msg err'; sTick(); return; }
+        playing = true; target = 1; buf = ''; score = 0;
+        eMsg.textContent = 'В полёте!'; eMsg.className = 'msg';
+      }
+      const t = String(target);
+      buf += d;
+      eBuf.textContent = buf;
+      if (buf === t) {
+        score = target; target++; buf = '';
+        S.totalCorrect++;
+        sTap(score % 8);
+        eScore.textContent = score;
+        eBig.textContent = target;
+        eBuf.textContent = '—';
+        eBig.classList.add('pop'); setTimeout(() => eBig.classList.remove('pop'), 100);
+        const r = eBig.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 8, false);
+      } else if (t.startsWith(buf)) {
+        // Multi-digit prefix: haptic already fired on physical key press!
+        sTick();
+      } else {
+        S.totalWrong++;
+        sErr(); hapN('error'); vib(80);
+        const isRec = score > S.records.endless;
+        if (isRec) S.records.endless = score;
+        finishGame({
+          title: 'Поток завершён',
+          scoreText: `Дошёл до числа ${score}`,
+          xp: Math.max(5, score * 2),
+          dust: Math.min(12, Math.floor(score / 5)),
+          isPerfect: false,
+          isNewRecord: isRec,
+          isEasy: score < 15
+        });
+      }
+    });
+  }
+
+  /* ===== 2. MEMORY (Поток памяти) ===== */
+  function runMemory(main) {
+    const body = gameShell(main, '✨ Поток памяти');
+    let level = 1, seq = [], idx = 0, locked = true;
+    body.innerHTML = `
+      <div class="stats-row">
+        <div class="stat-box"><div class="k">Уровень</div><div class="v" id="mLvl">1</div></div>
+        <div class="stat-box"><div class="k">Рекорд</div><div class="v gold">${S.records.memory}</div></div>
+        <div class="stat-box"><div class="k">Длина</div><div class="v" id="mLen">3</div></div>
+      </div>
+      <div class="stage">
+        <div class="big" id="mBig">...</div>
+        <div class="msg" id="mMsg">Запоминай последовательность</div>
+      </div>
+      <div id="mPad"></div>`;
+
+    const mBig = body.querySelector('#mBig'), mMsg = body.querySelector('#mMsg');
+    let tm = null;
+    gameCleanup = () => clearTimeout(tm);
+
+    function nextLevel() {
+      locked = true; idx = 0;
+      const len = level + 2;
+      body.querySelector('#mLvl').textContent = level;
+      body.querySelector('#mLen').textContent = len;
+      seq = Array.from({ length: len }, () => Math.floor(Math.random() * 10));
+      mMsg.textContent = 'Смотри внимательно...'; mMsg.className = 'msg';
+      let i = 0;
+      function showNext() {
+        if (i >= seq.length) {
+          mBig.textContent = '?'; mMsg.textContent = 'Повтори!'; locked = false; return;
+        }
+        mBig.textContent = seq[i]; sTap(i + 1);
+        tm = setTimeout(() => { mBig.textContent = '·'; i++; tm = setTimeout(showNext, 220); }, 550);
+      }
+      tm = setTimeout(showNext, 450);
+    }
+
+    buildKeypad(body.querySelector('#mPad'), d => {
+      if (locked) return;
+      if (d === seq[idx]) {
+        idx++; S.totalCorrect++; sTap(idx);
+        mBig.textContent = d;
+        if (idx >= seq.length) {
+          locked = true;
+          level++;
+          mMsg.textContent = 'Отлично!'; mMsg.className = 'msg ok';
+          tm = setTimeout(nextLevel, 700);
+        }
+      } else {
+        S.totalWrong++; sErr(); hapN('error'); vib(80);
+        const reached = level - 1;
+        const isRec = reached > S.records.memory;
+        if (isRec) S.records.memory = reached;
+        advanceQuest('memory', 1);
+        finishGame({
+          title: 'Тренировка памяти',
+          scoreText: `Пройдено уровней: ${reached}`,
+          xp: 10 + reached * 8,
+          dust: Math.min(15, 3 + reached * 2),
+          isPerfect: reached >= 3,
+          isNewRecord: isRec
+        });
+      }
+    });
+    nextLevel();
+  }
+
+  /* ===== 3. CHAOS (Космический хаос 1..9) ===== */
+  function runChaos(main) {
+    const body = gameShell(main, '🌀 Космический хаос');
+    const nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+    let next = 1, t0 = performance.now();
+    body.innerHTML = `
+      <div class="stats-row">
+        <div class="stat-box"><div class="k">Ищем</div><div class="v" id="cNext">1</div></div>
+        <div class="stat-box"><div class="k">Рекорд</div><div class="v gold">${S.records.chaos ? S.records.chaos + 'с' : '—'}</div></div>
+        <div class="stat-box"><div class="k">Время</div><div class="v" id="cTime">0.0с</div></div>
+      </div>
+      <div class="card"><div class="num-grid" style="grid-template-columns:repeat(3,1fr)" id="cGrid"></div></div>`;
+
+    const iv = setInterval(() => {
+      const el = body.querySelector('#cTime');
+      if (el) el.textContent = ((performance.now() - t0) / 1000).toFixed(1) + 'с';
+    }, 100);
+    gameCleanup = () => clearInterval(iv);
+
+    const grid = body.querySelector('#cGrid');
+    nums.forEach(n => {
+      const b = document.createElement('button');
+      b.className = 'num-cell'; b.textContent = n;
+      b.addEventListener('click', () => {
+        hap('light');
+        if (n === next) {
+          S.totalCorrect++; sTap(next); b.classList.add('done'); next++;
+          body.querySelector('#cNext').textContent = next <= 9 ? next : '✓';
+          if (next > 9) {
+            clearInterval(iv);
+            const sec = Number(((performance.now() - t0) / 1000).toFixed(2));
+            const isRec = !S.records.chaos || sec < S.records.chaos;
+            if (isRec) S.records.chaos = sec;
+            finishGame({ title: 'Хаос побеждён!', scoreText: `Время: ${sec} сек`, xp: 22, dust: 6, isPerfect: true, isNewRecord: isRec, isEasy: true });
+          }
+        } else {
+          S.totalWrong++; sErr(); hapN('error');
+          b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 250);
+        }
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  /* ===== 4. FIND NUMBER (Найди число: 20, 35, 50, 100) ===== */
+  function runFindNum(main) {
+    const body = gameShell(main, '🔢 Найди число');
+    let maxN = 20;
+
+    function renderSetup() {
+      body.innerHTML = `
+        <div class="card" style="text-align:center">
+          <div style="font-size:15px;font-weight:800;margin-bottom:6px">Выбери сложность</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Находи числа по порядку от 1 до N</div>
+          <div class="diff-row">
+            <button class="diff-chip active" data-n="20">Лёгкий (1–20)</button>
+            <button class="diff-chip" data-n="35">Средний (1–35)</button>
+            <button class="diff-chip" data-n="50">Сложный (1–50)</button>
+            <button class="diff-chip" data-n="100">Эксперт (1–100)</button>
+          </div>
+          <button class="btn" id="fnStart" style="margin-top:12px">Начать</button>
+        </div>`;
+      body.querySelectorAll('.diff-chip').forEach(c => {
+        c.addEventListener('click', () => {
+          hap('light');
+          body.querySelectorAll('.diff-chip').forEach(x => x.classList.remove('active'));
+          c.classList.add('active'); maxN = Number(c.dataset.n);
+        });
+      });
+      body.querySelector('#fnStart').addEventListener('click', () => { hap('medium'); startPlay(); });
+    }
+
+    function startPlay() {
+      const cols = maxN <= 20 ? 4 : maxN <= 35 ? 5 : maxN <= 50 ? 5 : 7;
+      const nums = Array.from({ length: maxN }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+      let next = 1, errors = 0, t0 = performance.now();
+      const recKey = 'findnum' + maxN;
+
+      body.innerHTML = `
+        <div class="stats-row">
+          <div class="stat-box"><div class="k">Ищем</div><div class="v" id="fnNext">1 / ${maxN}</div></div>
+          <div class="stat-box"><div class="k">Ошибки</div><div class="v" id="fnErr">0</div></div>
+          <div class="stat-box"><div class="k">Время</div><div class="v" id="fnTime">0.0с</div></div>
+        </div>
+        <div class="card"><div class="num-grid" style="grid-template-columns:repeat(${cols},1fr)" id="fnGrid"></div></div>`;
+
+      const iv = setInterval(() => {
+        const el = body.querySelector('#fnTime');
+        if (el) el.textContent = ((performance.now() - t0) / 1000).toFixed(1) + 'с';
+      }, 100);
+      gameCleanup = () => clearInterval(iv);
+
+      const grid = body.querySelector('#fnGrid');
+      nums.forEach(n => {
+        const b = document.createElement('button');
+        b.className = 'num-cell'; b.style.fontSize = maxN >= 50 ? '12px' : '15px';
+        b.textContent = n;
+        b.addEventListener('click', () => {
+          hap('light');
+          if (n === next) {
+            S.totalCorrect++; sTap(next % 8); b.classList.add('done'); next++;
+            body.querySelector('#fnNext').textContent = next <= maxN ? `${next} / ${maxN}` : '✓';
+            if (next > maxN) {
+              clearInterval(iv);
+              const sec = Number(((performance.now() - t0) / 1000).toFixed(1));
+              const isRec = !S.records[recKey] || sec < S.records[recKey];
+              if (isRec) S.records[recKey] = sec;
+              advanceQuest('findnum', 1);
+              if (maxN >= 50) { advanceQuest('findnum50', 1); unlockAch('hard_win'); }
+              finishGame({
+                title: `Числа 1–${maxN} найдены!`,
+                scoreText: `Время: ${sec}с · Ошибок: ${errors}`,
+                xp: maxN + (errors === 0 ? 15 : 0),
+                dust: maxN >= 50 ? 18 : 8,
+                isPerfect: errors === 0,
+                isNewRecord: isRec,
+                isEasy: maxN === 20
+              });
+            }
+          } else {
+            errors++; S.totalWrong++; sErr(); hapN('error');
+            body.querySelector('#fnErr').textContent = errors;
+            b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 220);
+          }
+        });
+        grid.appendChild(b);
+      });
+    }
+    renderSetup();
+  }
+
+  /* ===== 5. STROOP (Конфликт цветов) ===== */
+  function runStroop(main) {
+    const body = gameShell(main, '🎨 Конфликт цветов');
+    const COLORS = [
+      { name: 'КРАСНЫЙ', hex: '#f87171' },
+      { name: 'СИНИЙ', hex: '#60a5fa' },
+      { name: 'ЗЕЛЁНЫЙ', hex: '#4ade80' },
+      { name: 'ЖЁЛТЫЙ', hex: '#facc15' }
+    ];
+    let totalRounds = 15, round = 0, ok = 0, err = 0;
+
+    function renderSetup() {
+      body.innerHTML = `
+        <div class="card" style="text-align:center">
+          <div style="font-size:15px;font-weight:800;margin-bottom:6px">Выбирай ЦВЕТ текста, а не слово!</div>
+          <div class="diff-row">
+            <button class="diff-chip active" data-r="15">15 раундов</button>
+            <button class="diff-chip" data-r="25">25 раундов</button>
+            <button class="diff-chip" data-r="40">40 раундов</button>
+          </div>
+          <button class="btn" id="stStart" style="margin-top:12px">Начать</button>
+        </div>`;
+      body.querySelectorAll('.diff-chip').forEach(c => {
+        c.addEventListener('click', () => {
+          hap('light');
+          body.querySelectorAll('.diff-chip').forEach(x => x.classList.remove('active'));
+          c.classList.add('active'); totalRounds = Number(c.dataset.r);
+        });
+      });
+      body.querySelector('#stStart').addEventListener('click', () => { hap('medium'); nextRound(); });
+    }
+
+    function nextRound() {
+      if (round >= totalRounds) {
+        const isRec = ok > S.records.stroop;
+        if (isRec) S.records.stroop = ok;
+        if (totalRounds >= 40 && err === 0) unlockAch('hard_win');
+        finishGame({
+          title: 'Конфликт цветов пройден!',
+          scoreText: `Верно: ${ok} из ${totalRounds} · Ошибок: ${err}`,
+          xp: ok * 3 + (err === 0 ? 20 : 0),
+          dust: Math.floor(ok / 3) + (err === 0 ? 5 : 0),
+          isPerfect: err === 0,
+          isNewRecord: isRec
+        });
+        return;
+      }
+      round++;
+      const word = COLORS[Math.floor(Math.random() * COLORS.length)];
+      const ink = COLORS[Math.floor(Math.random() * COLORS.length)];
+      body.innerHTML = `
+        <div class="stats-row">
+          <div class="stat-box"><div class="k">Раунд</div><div class="v">${round}/${totalRounds}</div></div>
+          <div class="stat-box"><div class="k">Верно</div><div class="v" style="color:var(--ok)">${ok}</div></div>
+          <div class="stat-box"><div class="k">Ошибки</div><div class="v" style="color:var(--err)">${err}</div></div>
+        </div>
+        <div class="stage">
+          <div style="font-size:11px;color:var(--muted)">Какого цвета текст?</div>
+          <div class="stroop-word" style="color:${ink.hex}">${word.name}</div>
+          <div class="stroop-opts">
+            ${COLORS.map(c => `<button class="stroop-btn" data-c="${c.name}">${c.name}</button>`).join('')}
+          </div>
+        </div>`;
+      body.querySelectorAll('.stroop-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          hap('light');
+          if (b.dataset.c === ink.name) {
+            ok++; S.totalCorrect++; sTap(ok % 8);
+            advanceQuest('stroop_ok', 1);
+          } else {
+            err++; S.totalWrong++; sErr(); hapN('error');
+          }
+          nextRound();
+        });
+      });
+    }
+    renderSetup();
+  }
+
+  /* ===== 6. READING (Дочитай до конца) ===== */
+  const STORIES = [
+    {
+      genre: 'Научная фантастика',
+      title: 'Сигнал с орбиты Европы',
+      text: [
+        'Станция «Кеплер-4» вращалась вокруг ледяного спутника Юпитера уже восемнадцатый месяц. Инженер-связист Арина привыкла к монотонной тишине, нарушаемой лишь треском солнечного ветра в наушниках.',
+        'В 03:14 по бортовому времени детектор зафиксировал узкополосный импульс на частоте 1420 мегагерц. Это не было случайным шумом: сигнал повторялся ровно каждые семь секунд и содержал простую последовательность простых чисел: 2, 3, 5, 7, 11.',
+        'Арина разбудила командира отсека Марка. Вместе они проверили внешние камеры и обнаружили, что источник находится не в глубоком космосе, а прямо подо льдом Европы, на глубине около трёх километров.',
+        'Марк предложил немедленно отправить отчёт на Землю, но Арина заметила странную деталь: сигнал прекращался каждый раз, когда станция входила в тень Юпитера. Кто-то или что-то использовало магнитное поле планеты-гиганта как передатчик.'
+      ],
+      qs: [
+        { q: 'Как называлась орбитальная станция?', opts: ['Кеплер-4', 'Галилео-2', 'Восток-9'], a: 0 },
+        { q: 'Какая последовательность чисел была в сигнале?', opts: ['Чётные числа', 'Простые числа', 'Числа Фибоначчи'], a: 1 },
+        { q: 'На какой глубине подо льдом находился источник?', opts: ['1 километр', '3 километра', '10 километров'], a: 1 },
+        { q: 'Когда сигнал прекращался?', opts: ['В тени Юпитера', 'Во время вспышки на Солнце', 'Каждый час ровно'], a: 0 },
+        { q: 'Кто разбудил командира Марка?', opts: ['Бортовой компьютер', 'Инженер Арина', 'Сигнал тревоги'], a: 1 }
+      ]
+    },
+    {
+      genre: 'Детектив',
+      title: 'Ключ от седьмого вагона',
+      text: [
+        'Ночной экспресс «Северная стрела» вышел из города ровно в полночь. В седьмом вагоне ехал коллекционер редких часов господин Верещагин. Утром проводник обнаружил, что его чемодан с антикварным хронометром исчез.',
+        'Дверь купе была заперта изнутри на цепочку, а окно оказалось плотно задраено. Единственным человеком, заходившим в вагон ночью, был официант, приносивший горячий чай в 01:30.',
+        'Следователь Сомов обратил внимание на мокрый след у вентиляционной решётки и крошечную царапину на металлической задвижке. Цепочку не взламывали — её аккуратно сняли тонкой проволокой через щель после того, как Верещагин уснул.',
+        'Когда Сомов проверил тележку официанта, под двойным дном подноса лежал тот самый хронометр. Преступник рассчитывал сойти на первой утренней станции.'
+      ],
+      qs: [
+        { q: 'Во сколько отправился экспресс?', opts: ['В 23:00', 'В полночь', 'В 01:30'], a: 1 },
+        { q: 'Что пропало у господина Верещагина?', opts: ['Картина', 'Антикварный хронометр', 'Документы'], a: 1 },
+        { q: 'Как преступник открыл цепочку?', opts: ['Разбил стекло', 'Снял тонкой проволокой', 'Использовал дубликат ключа'], a: 1 },
+        { q: 'Где нашли пропажу?', opts: ['В вентиляции', 'В тележке официанта', 'В соседнем купе'], a: 1 },
+        { q: 'Кто вёл расследование?', opts: ['Следователь Сомов', 'Проводник', 'Сам Верещагин'], a: 0 }
+      ]
+    }
+  ];
+
+  function runReading(main) {
+    const body = gameShell(main, '📖 Дочитай до конца');
+    const st = STORIES[Math.floor(Math.random() * STORIES.length)];
+    let qIdx = 0, ok = 0;
+
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span>${st.genre}</span><span>${st.qs.length} вопросов</span></div>
+        <div style="font-size:16px;font-weight:800;margin-bottom:8px">${st.title}</div>
+        <div class="story-box">${st.text.map(p => `<p>${p}</p>`).join('')}</div>
+        <button class="btn" id="rdDone" style="margin-top:12px">Я дочитал, перейти к вопросам</button>
+      </div>`;
+
+    body.querySelector('#rdDone').addEventListener('click', () => { hap('medium'); showQ(); });
+
+    function showQ() {
+      if (qIdx >= st.qs.length) {
+        S.records.reading++;
+        advanceQuest('reading', 1);
+        finishGame({
+          title: 'Рассказ освоен!',
+          scoreText: `Правильных ответов: ${ok} из ${st.qs.length}`,
+          xp: 25 + ok * 8,
+          dust: 8 + ok * 2,
+          isPerfect: ok === st.qs.length,
+          isNewRecord: false
+        });
+        return;
+      }
+      const q = st.qs[qIdx];
+      body.innerHTML = `
+        <div class="card">
+          <div class="card-title"><span>Вопрос ${qIdx + 1} / ${st.qs.length}</span></div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:12px">${q.q}</div>
+          ${q.opts.map((o, i) => `<button class="q-opt" data-i="${i}">${o}</button>`).join('')}
+        </div>`;
+      body.querySelectorAll('.q-opt').forEach(b => {
+        b.addEventListener('click', () => {
+          hap('light');
+          if (Number(b.dataset.i) === q.a) { ok++; S.totalCorrect++; sTap(ok); }
+          else { S.totalWrong++; sErr(); hapN('error'); }
+          qIdx++; showQ();
+        });
       });
     }
   }
-  function burstAt(el, n, gold) {
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, n, gold);
-  }
-  function tick() {
-    if (!sctx || !fctx) { requestAnimationFrame(tick); return; }
-    const t = performance.now() / 1000;
-    const s = sctx;
-    s.clearRect(0, 0, SW, SH);
-    for (const st of stars) {
-      st.y += st.dy;
-      if (st.y > SH + 2) { st.y = -2; st.x = Math.random() * SW; }
-      s.globalAlpha = st.a * (0.55 + 0.45 * Math.sin(t * st.sp + st.ph));
-      s.fillStyle = '#dfe6f5';
-      s.beginPath(); s.arc(st.x, st.y, st.r, 0, 6.28); s.fill();
-    }
-    s.globalAlpha = 1;
-    if (Math.random() < 0.004 && shots.length < 2) spawnShot();
-    for (let i = shots.length - 1; i >= 0; i--) {
-      const sh = shots[i];
-      sh.x += sh.vx; sh.y += sh.vy; sh.life -= 0.016;
-      const sp = Math.hypot(sh.vx, sh.vy) || 1;
-      const tx = sh.x - sh.vx / sp * sh.len, ty = sh.y - sh.vy / sp * sh.len;
-      const grad = s.createLinearGradient(sh.x, sh.y, tx, ty);
-      grad.addColorStop(0, 'rgba(220,230,250,' + (0.85 * Math.max(sh.life, 0)) + ')');
-      grad.addColorStop(1, 'rgba(220,230,250,0)');
-      s.strokeStyle = grad; s.lineWidth = 1.4; s.lineCap = 'round';
-      s.beginPath(); s.moveTo(sh.x, sh.y); s.lineTo(tx, ty); s.stroke();
-      if (sh.life <= 0 || sh.x < -200 || sh.x > SW + 200 || sh.y > SH + 100) shots.splice(i, 1);
-    }
-    const f = fctx;
-    f.clearRect(0, 0, SW, SH);
-    for (let i = parts.length - 1; i >= 0; i--) {
-      const p = parts[i];
-      p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.life -= p.dec;
-      if (p.life <= 0) { parts.splice(i, 1); continue; }
-      f.globalAlpha = Math.max(p.life, 0);
-      f.fillStyle = p.c;
-      f.beginPath(); f.arc(p.x, p.y, p.r, 0, 6.28); f.fill();
-    }
-    f.globalAlpha = 1;
-    requestAnimationFrame(tick);
-  }
 
-  /* ===== XP / LEVELS ===== */
-  const need = l => 40 + (l - 1) * 25;
-  function addXp(n) {
-    S.xp += n;
-    let up = false;
-    while (S.xp >= need(S.level)) { S.xp -= need(S.level); S.level++; up = true; }
-    if (up) levelFx();
-    if (S.level >= 5) unlock('lvl5');
-    if (S.level >= 10) unlock('lvl10');
-    save(); renderXp();
-  }
-  function renderXp() {
-    $('lvlNum').textContent = 'УР ' + S.level;
-    const nd = need(S.level);
-    $('xpFill').style.width = Math.min(100, S.xp / nd * 100) + '%';
-    $('xpTxt').textContent = S.xp + '/' + nd + ' XP';
-  }
-  function levelFx() {
-    sLevel(); hapN('success'); vib([30, 40, 60]);
-    toast('УРОВЕНЬ ' + S.level, 'Новая ступень пройдена — космос ближе', '🌌', 'level');
-    burst(SW / 2, SH * 0.35, 26);
-    const f = $('xpFill'); f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash');
-  }
+  /* ===== 7. FOCUS 10 (10 минут фокуса) ===== */
+  function runFocus10(main) {
+    const body = gameShell(main, '⏳ 10 минут фокуса');
+    let mins = 10;
 
-  /* ===== COMBO ===== */
-  function comboUp() {
-    combo++;
-    if (combo > S.bestCombo) { S.bestCombo = combo; save(); }
-    if (combo >= 10) unlock('combo10');
-    const c = $('combo');
-    if (combo >= 3) {
-      c.classList.add('show');
-      $('comboX').textContent = '×' + combo;
-      c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
-    }
-  }
-  function comboReset() { combo = 0; $('combo').classList.remove('show'); }
+    body.innerHTML = `
+      <div class="card" style="text-align:center">
+        <div style="font-size:15px;font-weight:800;margin-bottom:6px">Непрерывная сессия концентрации</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Удерживай внимание на одном ритме дыхания и счёта без переключений.</div>
+        <div class="diff-row">
+          <button class="diff-chip" data-m="3">3 мин</button>
+          <button class="diff-chip" data-m="5">5 мин</button>
+          <button class="diff-chip active" data-m="10">10 мин</button>
+          <button class="diff-chip" data-m="15">15 мин</button>
+        </div>
+        <button class="btn" id="fStart" style="margin-top:12px">Начать сессию</button>
+      </div>`;
 
-  /* ===== TOASTS / BANNER ===== */
-  function toast(title, sub, icon, cls) {
-    const c = $('toasts');
-    const el = document.createElement('div');
-    el.className = 'toast ' + (cls || '');
-    el.innerHTML = (icon ? '<span class="ti">' + icon + '</span>' : '') +
-      '<span class="tt"><b>' + title + '</b>' + (sub ? '<i>' + sub + '</i>' : '') + '</span>';
-    c.appendChild(el);
-    while (c.children.length > 3) c.firstChild.remove();
-    setTimeout(() => el.remove(), 2700);
-  }
-  function toastAch(a) {
-    const c = $('toasts');
-    const el = document.createElement('div');
-    el.className = 'toast ach';
-    el.innerHTML = '<span class="ti">' + a.icon + '</span><span class="tt"><b>Достижение: ' + a.name + '</b><i>' + a.desc + '</i></span>';
-    c.appendChild(el);
-    while (c.children.length > 3) c.firstChild.remove();
-    setTimeout(() => el.remove(), 3000);
-  }
-  function unlock(id) {
-    if (S.ach[id]) return;
-    const a = ACHS.find(x => x.id === id);
-    if (!a) return;
-    S.ach[id] = true; save();
-    sAch(); hapN('warning'); vib(40);
-    toastAch(a);
-  }
-  function banner(text) {
-    const card = $('gameCard');
-    const b = document.createElement('div');
-    b.className = 'banner';
-    b.innerHTML = '<span>' + text + '</span>';
-    card.appendChild(b);
-    setTimeout(() => b.remove(), 1950);
-  }
-
-  /* ===== UI HELPERS ===== */
-  function status(t) { $('statusText').textContent = t; }
-  function msg(t, cls) { const m = $('msgText'); m.textContent = t; m.className = 'msg ' + (cls || ''); }
-  function shakeCard() {
-    const c = $('gameCard');
-    c.classList.remove('shake', 'errflash'); void c.offsetWidth;
-    c.classList.add('shake', 'errflash');
-  }
-  function bigPop() {
-    const b = document.querySelector('.big');
-    if (!b) return;
-    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-  }
-  function keyFlash(d) {
-    const k = $('key-' + d);
-    if (!k) return;
-    k.classList.remove('flash'); void k.offsetWidth; k.classList.add('flash');
-  }
-  function highlight(n) {
-    document.querySelectorAll('.key').forEach(k => k.classList.toggle('hl', k.textContent == n));
-  }
-  function shuffle9() {
-    const a = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
-    }
-    return a;
-  }
-  const rnd9 = () => 1 + Math.floor(Math.random() * 9);
-  function recTxt(m) {
-    const r = S.records[m];
-    if (m === 'chaos') return r ? r.toFixed(1) + 'с' : '—';
-    if (m === 'memory') return (r || 0) + ' ур';
-    return String(r || 0);
-  }
-  function box(k, v, rec) {
-    return '<div class="stat-box"><div class="k">' + k + '</div><div class="val ' + (rec ? 'rec' : '') + '">' + v + '</div></div>';
-  }
-  function refreshModeSubs() {
-    document.querySelectorAll('.mode-card').forEach(card => {
-      const sub = card.querySelector('.sub');
-      if (sub) sub.textContent = 'рекорд: ' + recTxt(card.dataset.id);
-    });
-  }
-  function updateStats() {
-    const s = $('statsRow');
-    if (mode === 'endless') {
-      s.innerHTML = box('Счёт', E.score) + box('Рекорд', recTxt('endless'), true);
-    } else if (mode === 'memory') {
-      s.innerHTML = box('Уровень', M.level) + box('Рекорд', recTxt('memory'), true);
-    } else {
-      s.innerHTML = box('Время', '<span id="statTime">' + (C.playing ? cTime().toFixed(1) + 'с' : '—') + '</span>') + box('Рекорд', recTxt('chaos'), true);
-    }
-    refreshModeSubs();
-  }
-
-  /* ===== ENDLESS MODE ===== */
-  const E = { target: 1, buffer: '', playing: false, score: 0, beat: false, over: null };
-
-  function ePress(d) {
-    if (!E.playing) {
-      if (E.over) { clearTimeout(E.over); E.over = null; }
-      if (d !== 1) {
-        msg('Старт всегда с цифры 1. Жми 1 — и в полёт.', 'err');
-        sTick(); hap('light');
-        return;
-      }
-      E.playing = true; E.target = 1; E.buffer = ''; E.score = 0; E.beat = false;
-      status('Полёт'); msg('');
-    }
-    const t = String(E.target);
-    E.buffer += d;
-    if (E.buffer === t) {
-      E.score = E.target; E.target++; E.buffer = '';
-      comboUp(); S.total++;
-      addXp(1 + Math.min(4, Math.floor(combo / 5)));
-      sTap(combo); hap('light');
-      keyFlash(d); bigPop();
-      burstAt(document.querySelector('.big'), 9, false);
-      if (E.score > 0 && E.score % 25 === 0) {
-        sMile(); hapN('success');
-        toast(E.score + '!', mileText(E.score), '☄️', '');
-      }
-      if (!E.beat && S.records.endless > 0 && E.score > S.records.endless) {
-        E.beat = true;
-        sAch(); hapN('success'); vib([20, 30, 40]);
-        toast('Рекорд побит!', 'Лети ещё выше — ' + E.score, '🏆', 'ach');
-        burstAt(document.querySelector('.big'), 22, true);
-      }
-      if (E.score >= 10) unlock('first10');
-      if (E.score >= 25) unlock('end25');
-      if (E.score >= 50) unlock('end50');
-      if (E.score >= 100) unlock('end100');
-      updateStats();
-    } else if (t.startsWith(E.buffer)) {
-      sTick();
-    } else {
-      eFail();
-    }
-    eRender();
-  }
-
-  function eFail() {
-    E.playing = false;
-    comboReset();
-    sErr(); hapN('error'); vib(90);
-    shakeCard();
-    const sc = E.score;
-    let newRec = false;
-    if (sc > S.records.endless) { S.records.endless = sc; save(); newRec = true; }
-    if (newRec && sc > 0) {
-      banner('НОВЫЙ РЕКОРД · ' + sc);
-      sRecord(); hapN('success');
-      burst(SW / 2, SH * 0.42, 32, true);
-      msg('Неверный шаг — но рекорд ' + sc + ' теперь твой! Жми цифру — новый запуск.', 'ok');
-    } else {
-      const gap = S.records.endless - sc;
-      const near = S.records.endless > 0 && gap > 0 && gap <= 3;
-      msg('Запуск упал на ' + sc + '.' + (near ? ' Так близко! До рекорда ' + gap + '.' : '') + ' Жми цифру — новый старт.', 'err');
-    }
-    status('Падение');
-    eRender(true);
-    E.over = setTimeout(() => { E.over = null; eRender(); updateStats(); }, 1600);
-    updateStats();
-  }
-
-  function eRender(final) {
-    const a = $('displayArea');
-    if (final) {
-      a.innerHTML = '<div class="display"><div class="orbit"><div class="big len' + String(E.score).length + ' down">' + E.score + '</div><i class="ring"></i><i class="ring r2"></i></div><div class="label">чисел за запуск</div></div>';
-      highlight(-1);
-      return;
-    }
-    if (!E.playing) {
-      const r = S.records.endless;
-      const num = r || 1;
-      a.innerHTML = '<div class="display"><div class="orbit"><div class="big len' + String(num).length + (r ? ' ghost' : '') + '">' + num + '</div><i class="ring"></i><i class="ring r2"></i></div><div class="label">' + (r ? 'твой рекорд · жми 1 — новый запуск' : 'нажми 1 — и в полёт') + '</div></div>';
-      highlight(1);
-      return;
-    }
-    const t = String(E.target), buf = E.buffer;
-    const html = t.split('').map((ch, i) => i < buf.length ? '<span class="typed">' + ch + '</span>' : ch).join('');
-    a.innerHTML = '<div class="display"><div class="orbit"><div class="big len' + t.length + '">' + html + '</div><i class="ring"></i><i class="ring r2"></i></div><div class="label">счёт: ' + E.score + (combo >= 3 ? ' · комбо ×' + combo : '') + '</div></div>';
-    highlight(E.target <= 9 ? E.target : -1);
-  }
-
-  function mileText(n) {
-    const m = {
-      25: 'четверть сотни пройдена',
-      50: 'лунная орбита достигнута',
-      75: 'глубже в космос',
-      100: 'сотня! межзвёздный полёт',
-      150: 'пояс астероидов позади',
-      200: 'двести! ты легенда',
-      250: 'четверть тысячи!!',
-      300: 'три сотни. невероятно'
-    };
-    return m[n] || 'отличный полёт, продолжай';
-  }
-
-  /* ===== MEMORY MODE (Созвездие) ===== */
-  const M = { phase: 'idle', seq: [], idx: 0, level: 1, timers: [] };
-  function mClear() { M.timers.forEach(clearTimeout); M.timers = []; }
-
-  function mPress(d) {
-    if (M.phase === 'idle') { mStart(); return; }
-    if (M.phase === 'over' || M.phase === 'wait' || M.phase === 'show') return;
-    /* recall */
-    if (d === M.seq[M.idx]) {
-      litBox(M.idx, true);
-      M.idx++;
-      comboUp(); S.total++;
-      addXp(1 + Math.min(4, Math.floor(combo / 5)));
-      sTap(combo); hap('light'); keyFlash(d);
-      if (M.idx >= M.seq.length) {
-        const len = M.seq.length;
-        if (len >= 8) unlock('mem8');
-        if (len >= 12) unlock('mem12');
-        if (M.level > S.records.memory) {
-          S.records.memory = M.level; save();
-          banner('НОВЫЙ РЕКОРД · УР. ' + M.level);
-          sRecord(); hapN('success');
-          burst(SW / 2, SH * 0.42, 28, true);
-        } else {
-          sMile();
-        }
-        toast('Узор собран!', len + ' ✦ · уровень ' + M.level + ' → ' + (M.level + 1), '✨', '');
-        M.level++;
-        M.phase = 'wait';
-        $('kb').classList.add('lock');
-        mRender();
-        updateStats();
-        M.timers.push(setTimeout(mNextLevel, 900));
-        return;
-      }
-      mRender();
-    } else {
-      mClear();
-      M.phase = 'over';
-      $('kb').classList.add('lock');
-      comboReset();
-      sErr(); hapN('error'); vib(90);
-      shakeCard();
-      msg('Узор потерян. Было: ' + M.seq.join(' ') + '. Нажми цифру — новая попытка.', 'err');
-      status('Падение');
-      mRender(true);
-      updateStats();
-      M.timers.push(setTimeout(() => {
-        M.phase = 'idle';
-        $('kb').classList.remove('lock');
-        msg('Нажми цифру — начать заново');
-        mRender();
-      }, 2100));
-    }
-  }
-
-  function mStart() {
-    mClear();
-    M.phase = 'show'; M.seq = [rnd9()]; M.idx = 0; M.level = 1;
-    status('Смотри');
-    mNextLevel();
-  }
-
-  function mNextLevel() {
-    M.seq.push(rnd9());
-    M.idx = 0; M.phase = 'show';
-    $('kb').classList.add('lock');
-    status('Смотри');
-    msg('Уровень ' + M.level + ' · ' + M.seq.length + ' звёзд — запоминай…');
-    M.seq.forEach((_, i) => {
-      M.timers.push(setTimeout(() => {
-        litBox(i, false);
-        tone(LADDER[i % LADDER.length], 0.12, 'sine', 0.1);
+    body.querySelectorAll('.diff-chip').forEach(c => {
+      c.addEventListener('click', () => {
         hap('light');
-      }, 450 + i * 640));
+        body.querySelectorAll('.diff-chip').forEach(x => x.classList.remove('active'));
+        c.classList.add('active'); mins = Number(c.dataset.m);
+      });
     });
-    M.timers.push(setTimeout(() => {
-      M.phase = 'recall';
-      $('kb').classList.remove('lock');
-      status('Повтори');
-      msg('Повтори узор по памяти');
-      mRender();
+
+    body.querySelector('#fStart').addEventListener('click', () => {
       hap('medium');
-    }, 450 + M.seq.length * 640 + 300));
-    mRender();
-  }
+      let secLeft = mins * 60;
+      body.innerHTML = `
+        <div class="stage" style="min-height:220px">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em">Режим глубокого фокуса</div>
+          <div class="big" id="fTimer" style="margin:14px 0">${String(mins).padStart(2,'0')}:00</div>
+          <div class="msg">Смотри на центр экрана. Не отвлекайся.</div>
+        </div>
+        <button class="btn btn-sec" id="fStop">Завершить досрочно</button>`;
 
-  function litBox(i, ok) {
-    const el = document.querySelector('.seq-num[data-i="' + i + '"]');
-    if (!el) return;
-    el.textContent = M.seq[i];
-    if (ok) {
-      el.classList.add('okd');
-    } else {
-      el.classList.add('lit');
-      setTimeout(() => { el.classList.remove('lit'); el.textContent = '✦'; }, 420);
-    }
-  }
-
-  function mRender(reveal) {
-    const a = $('displayArea');
-    const boxes = M.seq.map((n, i) => {
-      let cls = 'seq-num';
-      if (reveal) cls += i < M.idx ? ' okd' : ' bad';
-      else if ((M.phase === 'recall' || M.phase === 'wait') && i < M.idx) cls += ' okd';
-      const txt = reveal ? n : '✦';
-      return '<span class="' + cls + '" data-i="' + i + '">' + txt + '</span>';
-    }).join('');
-    const hint = M.phase === 'idle' ? 'нажми цифру — начать'
-      : M.phase === 'show' ? 'запоминай…'
-      : M.phase === 'recall' ? 'повтори: ' + M.idx + '/' + M.seq.length
-      : M.phase === 'wait' ? 'готовься к следующему уровню…'
-      : 'узор потерян';
-    a.innerHTML = '<div class="display" style="padding-bottom:8px"><div class="constellation">' + boxes + '</div><div class="label" style="margin-top:12px">' + hint + '</div></div>';
-    highlight(M.phase === 'recall' && M.idx < M.seq.length ? M.seq[M.idx] : -1);
-  }
-
-  /* ===== CHAOS MODE (Астероиды) ===== */
-  const C = { playing: false, order: shuffle9(), found: 0, round: 0, t0: 0, pen: 0, raf: 0 };
-  function cTime() { return (performance.now() - C.t0) / 1000 + C.pen; }
-  function cLoop() {
-    if (!C.playing) return;
-    const a = $('timeLive'), b = $('statTime');
-    const txt = cTime().toFixed(1) + 'с';
-    if (a) a.textContent = txt;
-    if (b) b.textContent = txt;
-    C.raf = requestAnimationFrame(cLoop);
-  }
-
-  function cPress(d) {
-    if (!C.playing) { cStart(); return; }
-    if (d === C.found + 1) {
-      C.found++;
-      comboUp(); S.total++;
-      addXp(1 + Math.min(4, Math.floor(combo / 5)));
-      sTap(combo); hap('light'); keyFlash(d);
-      if (C.found === 9) {
-        const t = cTime();
-        let rec = false;
-        if (!S.records.chaos || t < S.records.chaos - 1e-9) { S.records.chaos = t; save(); rec = true; }
-        if (t < 10) unlock('fast10');
-        if (t < 6) unlock('fast6');
-        if (rec) {
-          banner('НОВЫЙ РЕКОРД · ' + t.toFixed(1) + 'С');
-          sRecord(); hapN('success');
-          burst(SW / 2, SH * 0.42, 30, true);
-          msg('Раунд ' + C.round + ' за ' + t.toFixed(1) + 'с — рекорд! Дальше быстрее.', 'ok');
-        } else {
-          sMile();
-          toast('Раунд ' + C.round + ' — ' + t.toFixed(1) + 'с', 'Рекорд: ' + S.records.chaos.toFixed(1) + 'с', '☄️', '');
+      const iv = setInterval(() => {
+        secLeft--;
+        const m = String(Math.floor(secLeft / 60)).padStart(2, '0');
+        const s = String(secLeft % 60).padStart(2, '0');
+        const el = body.querySelector('#fTimer');
+        if (el) el.textContent = `${m}:${s}`;
+        if (secLeft <= 0) {
+          clearInterval(iv);
+          S.records.focus10++;
+          if (mins >= 10) advanceQuest('focus10', 1);
+          finishGame({
+            title: 'Сессия фокуса завершена!',
+            scoreText: `Выдержано ${mins} минут непрерывной концентрации`,
+            xp: mins * 12,
+            dust: mins * 3,
+            isPerfect: true,
+            isNewRecord: false
+          });
         }
-        C.round++; C.found = 0; C.order = shuffle9();
-        updateStats();
-      }
-      cRender();
-    } else {
-      C.pen += 3;
-      comboReset();
-      sErr(); hapN('error'); vib(60);
-      shakeCard();
-      msg('+3с штрафа! Жми ' + (C.found + 1), 'err');
-      cRender();
-    }
-  }
-  function cStart() {
-    C.playing = true; C.round = 1; C.found = 0; C.pen = 0;
-    C.t0 = performance.now();
-    C.order = shuffle9();
-    status('Погоня');
-    msg('Жми по возрастанию: 1 → 9. Ошибка +3с!');
-    cRender(); cLoop();
-  }
+      }, 1000);
+      gameCleanup = () => clearInterval(iv);
 
-  function cRender() {
-    const a = $('displayArea');
-    const chips = C.order.map(n => '<span class="seq-num' + (C.playing && n <= C.found ? ' okd' : '') + '">' + n + '</span>').join('');
-    const label = C.playing
-      ? 'раунд ' + C.round + ' · цель: ' + (C.found + 1) + (combo >= 3 ? ' · комбо ×' + combo : '')
-      : 'нажми цифру — старт';
-    a.innerHTML = '<div class="display" style="padding-bottom:8px"><div class="time" id="timeLive">' + (C.playing ? cTime().toFixed(1) + 'с' : '—') + '</div><div class="label" style="margin-top:2px">' + label + '</div><div class="constellation">' + chips + '</div></div>';
-    highlight(C.playing && C.found < 9 ? C.found + 1 : -1);
-  }
-
-  /* ===== ROUTER ===== */
-  function handleDigit(d) {
-    if (mode === 'endless') ePress(d);
-    else if (mode === 'memory') mPress(d);
-    else cPress(d);
-  }
-
-  /* ===== MODES UI ===== */
-  function renderModes() {
-    const el = $('modes');
-    el.innerHTML = MODES.map(m =>
-      '<button class="mode-card" data-id="' + m.id + '" onclick="selectMode(\'' + m.id + '\')">' +
-      '<span class="emoji">' + m.emoji + '</span>' +
-      '<span class="label">' + m.name + '</span>' +
-      '<span class="sub mono" data-sub></span></button>'
-    ).join('');
-  }
-
-  function selectMode(id) {
-    mode = id;
-    document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('active', c.dataset.id === id));
-    const m = MODES.find(x => x.id === id);
-    $('modeTag').textContent = m.name;
-    /* stop other modes */
-    mClear();
-    cancelAnimationFrame(C.raf); C.playing = false;
-    if (E.over) { clearTimeout(E.over); E.over = null; }
-    E.playing = false; E.score = 0; E.target = 1; E.buffer = ''; E.beat = false;
-    M.phase = 'idle'; M.seq = []; M.idx = 0; M.level = 1;
-    C.found = 0; C.round = 0; C.pen = 0; C.order = shuffle9();
-    comboReset();
-    $('kb').classList.remove('lock');
-    status('Готов');
-    msg(m.desc);
-    if (id === 'endless') eRender();
-    else if (id === 'memory') mRender();
-    else cRender();
-    updateStats();
-  }
-
-  function resetGame() {
-    if (mode === 'endless') {
-      if (E.over) { clearTimeout(E.over); E.over = null; }
-      E.playing = false; E.score = 0; E.target = 1; E.buffer = ''; E.beat = false;
-      status('Готов'); msg('Нажми 1 — старт');
-      eRender();
-    } else if (mode === 'memory') {
-      mClear();
-      M.phase = 'idle'; M.seq = []; M.idx = 0; M.level = 1;
-      $('kb').classList.remove('lock');
-      status('Готов'); msg('Нажми цифру — начать');
-      mRender();
-    } else {
-      cancelAnimationFrame(C.raf); C.playing = false;
-      C.found = 0; C.round = 0; C.pen = 0; C.order = shuffle9();
-      status('Готов'); msg('Нажми цифру — старт');
-      cRender();
-    }
-    comboReset();
-    updateStats();
-  }
-
-  /* ===== KEYBOARD ===== */
-  function buildKb() {
-    const el = $('kb');
-    el.innerHTML = '';
-    for (let i = 1; i <= 9; i++) {
-      const b = document.createElement('button');
-      b.className = 'key';
-      b.textContent = i;
-      b.id = 'key-' + i;
-      b.setAttribute('type', 'button');
-      b.addEventListener('click', () => handleDigit(i));
-      el.appendChild(b);
-    }
-    const r = document.createElement('button');
-    r.className = 'key fn';
-    r.id = 'key-reset';
-    r.setAttribute('type', 'button');
-    r.setAttribute('aria-label', 'Заново');
-    r.innerHTML = '<span class="fn-icon">⟲</span><span class="fn-lbl">СБРОС</span>';
-    r.addEventListener('click', () => { hap('medium'); resetGame(); });
-    el.appendChild(r);
-
-    const z = document.createElement('button');
-    z.className = 'key';
-    z.textContent = '0';
-    z.id = 'key-0';
-    z.setAttribute('type', 'button');
-    z.addEventListener('click', () => handleDigit(0));
-    el.appendChild(z);
-
-    const t = document.createElement('button');
-    t.className = 'key fn';
-    t.id = 'key-trophy';
-    t.setAttribute('type', 'button');
-    t.setAttribute('aria-label', 'Достижения');
-    t.innerHTML = '<span class="fn-icon">🏆</span><span class="fn-lbl">РЕКОРД</span>';
-    t.addEventListener('click', () => { hap('light'); openTrophy(); });
-    el.appendChild(t);
-  }
-
-  /* ===== TROPHY ===== */
-  function openTrophy() {
-    buildTrophy();
-    $('trophy').classList.add('open');
-    hap('light');
-  }
-  function closeTrophy() { $('trophy').classList.remove('open'); }
-  function buildTrophy() {
-    const n = Object.keys(S.ach).filter(k => S.ach[k]).length;
-    $('achCount').textContent = n + '/' + ACHS.length;
-    $('tStats').innerHTML =
-      '<div><b class="mono">' + S.level + '</b><span>уровень</span></div>' +
-      '<div><b class="mono">×' + S.bestCombo + '</b><span>макс. комбо</span></div>' +
-      '<div><b class="mono">' + S.total + '</b><span>нажатий</span></div>' +
-      '<div><b class="mono">🔥' + S.streak + '</b><span>дней подряд</span></div>';
-    $('tRecs').innerHTML =
-      '<div><b>' + recTxt('endless') + '</b><span>бесконечность</span></div>' +
-      '<div><b>' + recTxt('memory') + '</b><span>созвездие</span></div>' +
-      '<div><b>' + recTxt('chaos') + '</b><span>астероиды</span></div>';
-    $('achList').innerHTML = ACHS.map(a => {
-      const u = !!S.ach[a.id];
-      return '<div class="ach' + (u ? '' : ' lk') + '"><span class="ai">' + (u ? a.icon : '🔒') + '</span>' +
-        '<span class="at"><b>' + a.name + '</b><i>' + a.desc + '</i></span></div>';
-    }).join('');
-  }
-
-  /* ===== SOUND ===== */
-  function toggleSound() {
-    S.sound = !S.sound;
-    save();
-    $('sndBtn').textContent = S.sound ? '🔊' : '🔇';
-    if (S.sound) sTick();
-  }
-
-  /* ===== STREAK ===== */
-  function streakLogic() {
-    const today = new Date().toDateString();
-    if (S.lastDay !== today) {
-      const yest = new Date(Date.now() - 864e5).toDateString();
-      S.streak = (S.lastDay === yest) ? S.streak + 1 : 1;
-      S.lastDay = today;
-      save();
-      if (S.streak > 1) {
-        setTimeout(() => {
-          toast('День ' + S.streak + ' подряд', 'Серия полётов продолжается — не разрывай её', '🔥', 'ach');
-          sMile();
-        }, 1100);
-      }
-    }
-    $('streakChip').textContent = '🔥 ' + Math.max(1, S.streak);
-  }
-
-  /* ===== APP START ===== */
-  function startApp() {
-    $('intro').classList.add('hidden');
-    actx();
-    tone(659.25, 0.14, 'sine', 0.1);
-    tone(987.77, 0.2, 'sine', 0.09, 0.1);
-    try {
-      if (window.Telegram && Telegram.WebApp) {
-        Telegram.WebApp.ready();
-        Telegram.WebApp.expand();
-        if (Telegram.WebApp.disableVerticalSwipes) Telegram.WebApp.disableVerticalSwipes();
-        if (Telegram.WebApp.requestFullscreen) { try { Telegram.WebApp.requestFullscreen(); } catch(e){} }
-        if (Telegram.WebApp.setHeaderColor) Telegram.WebApp.setHeaderColor('#07080b');
-        if (Telegram.WebApp.setBackgroundColor) Telegram.WebApp.setBackgroundColor('#07080b');
-      }
-    } catch (e) {}
-  }
-
-  function init() {
-    try {
-      if (window.Telegram && Telegram.WebApp) {
-        Telegram.WebApp.ready();
-        Telegram.WebApp.expand();
-        if (Telegram.WebApp.disableVerticalSwipes) Telegram.WebApp.disableVerticalSwipes();
-        if (Telegram.WebApp.requestFullscreen) { try { Telegram.WebApp.requestFullscreen(); } catch(e){} }
-        if (Telegram.WebApp.setHeaderColor) Telegram.WebApp.setHeaderColor('#07080b');
-        if (Telegram.WebApp.setBackgroundColor) Telegram.WebApp.setBackgroundColor('#07080b');
-      }
-    } catch (e) {}
-    sizeCanvas();
-    requestAnimationFrame(tick);
-    renderModes();
-    buildKb();
-    $('sndBtn').textContent = S.sound ? '🔊' : '🔇';
-    selectMode('endless');
-    renderXp();
-    streakLogic();
-    window.addEventListener('resize', sizeCanvas);
-    window.addEventListener('keydown', ev => {
-      if (ev.key >= '0' && ev.key <= '9' && !ev.repeat) handleDigit(Number(ev.key));
+      body.querySelector('#fStop').addEventListener('click', () => {
+        clearInterval(iv);
+        activeGame = null;
+        render();
+      });
     });
   }
-  window.addEventListener('DOMContentLoaded', init);
-  /* debug/test hook */
-  window.__dbg = { E: () => E, M: () => M, C: () => C, S: () => S, press: handleDigit };
+
+  /* ===== INIT ===== */
+  render();
+})();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a64bf61dd88eb545',t:'MTc5NjM5OTM2OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a64bf61dd88eb545',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
